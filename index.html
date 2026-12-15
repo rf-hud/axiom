@@ -1,0 +1,3741 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="canonical" href="https://rf-hud.github.io/axiom/" />
+    <meta name="axiom-api" content="https://br-green-frog-bdjqmwpe-axiom.compute.c-8.us-east-2.aws.neon.tech" />
+    <meta name="referrer" content="no-referrer" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rf-hud.github.io/axiom/" />
+    <meta property="og:title" content="AXIOM · A playable equation" />
+    <meta property="og:description" content="Carry a number through 20 rooms, from addition to Euler’s identity." />
+    <meta property="og:image" content="https://rf-hud.github.io/axiom/axiom.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A small orange figure holds up a one in the equation 1 + 1 + 1 = 3." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="Carry a number through twenty rooms. Combine the symbols to open each door."
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23ff981f'/%3E%3Cellipse cx='37' cy='30' rx='2.5' ry='4'/%3E%3Cellipse cx='46' cy='30' rx='2.5' ry='4'/%3E%3C/svg%3E"
+    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>AXIOM · A playable equation</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #ff981f;
+        --paper: #fafafa;
+        --muted: #a6a6aa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: black;
+        color: var(--paper);
+        font:
+          16px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        overflow: hidden;
+        user-select: none;
+        touch-action: none;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        touch-action: manipulation;
+        padding: 0;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.35;
+      }
+      button:hover:not(:disabled),
+      button:focus-visible {
+        color: var(--ink);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+      }
+      svg {
+        display: block;
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      header,
+      footer,
+      #touch {
+        position: fixed;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        left: 0;
+        width: 100%;
+      }
+      header,
+      footer,
+      #note {
+        transition: opacity 0.35s;
+      }
+      header {
+        top: 0;
+        padding: max(env(safe-area-inset-top), 3.5vh) max(env(safe-area-inset-right), 3.8vw) 0
+          max(env(safe-area-inset-left), 3.8vw);
+      }
+      #rooms,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #rooms {
+        height: 42px;
+        font-size: clamp(13px, 1.1vw, 18px);
+      }
+      .brand {
+        font-size: 1.22em;
+        font-weight: 680;
+        letter-spacing: 0.18em;
+      }
+      #counter {
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        color: var(--ink);
+        margin-left: 6px;
+        border-left: 1px solid #484848;
+        padding-left: 17px;
+      }
+      #title {
+        color: #c4c4c7;
+      }
+      #rooms svg {
+        width: 15px;
+        color: #98989a;
+      }
+      nav {
+        gap: clamp(3px, 0.7vw, 16px);
+        color: #bdbdc0;
+      }
+      nav button,
+      .close {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 40px;
+      }
+      footer,
+      #touch {
+        bottom: max(4.3vh, env(safe-area-inset-bottom));
+        justify-content: center;
+        gap: clamp(18px, 2.6vw, 54px);
+        font-size: clamp(13px, 1.07vw, 18px);
+        color: #b2b2b4;
+      }
+      footer div {
+        display: flex;
+        align-items: center;
+        gap: 0.3em;
+      }
+      kbd {
+        display: inline-block;
+        padding: 0.22em 0.58em;
+        min-width: 2.1em;
+        text-align: center;
+        font: inherit;
+        font-size: 0.93em;
+        font-weight: 500;
+        line-height: 1.5;
+        color: #e1e1e2;
+        border: 1px solid #5a5a5d;
+        border-radius: 5px;
+      }
+      kbd:last-child {
+        margin-right: 0.32em;
+      }
+      #note {
+        position: fixed;
+        left: 4%;
+        right: 4%;
+        bottom: 16%;
+        font-size: clamp(15px, 1.35vw, 23px);
+        text-align: center;
+        color: #e4e4e4;
+        pointer-events: none;
+      }
+      #note strong {
+        color: var(--ink);
+        font-weight: 550;
+      }
+      body.playing header:not(:hover):not(:focus-within),
+      body.playing footer {
+        opacity: 0.16;
+      }
+      body.playing #note:not(.alert),
+      body.solving #note,
+      body.solving header:not(:focus-within),
+      body.solving footer {
+        opacity: 0;
+      }
+      body.clean header:not(:hover):not(:focus-within),
+      body.clean footer,
+      body.clean #note:not(.alert) {
+        opacity: 0;
+      }
+      #touch {
+        display: none;
+      }
+      #veil {
+        position: fixed;
+        inset: 0;
+        background: #000e;
+        display: grid;
+        place-items: center;
+        z-index: 3;
+        animation: reveal 0.19s ease-out;
+      }
+      article {
+        position: relative;
+        max-width: min(92vw, 490px);
+        padding: 40px 30px;
+        text-align: center;
+        max-height: 96dvh;
+        overflow: auto;
+        touch-action: pan-y;
+      }
+      .close {
+        position: absolute;
+        right: 3px;
+        top: 0;
+        font-size: 28px;
+        font-weight: 300;
+        color: var(--muted);
+      }
+      small {
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      h2 {
+        font-weight: 500;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+        margin: 14px 0 22px;
+      }
+      p {
+        font-size: 16px;
+        line-height: 1.55;
+        color: #c3c3c6;
+        margin: 12px 0;
+      }
+      strong {
+        color: white;
+      }
+      #next {
+        color: #111;
+        background: #fafafa;
+        font-size: 16px;
+        font-weight: 550;
+        border-radius: 7px;
+        padding: 12px 27px;
+        margin-top: 20px;
+      }
+      #next:hover {
+        background: var(--ink);
+      }
+      #copy button {
+        display: flex;
+        gap: 17px;
+        padding: 0.65em 0.1em;
+        text-align: left;
+        width: 100%;
+        border-bottom: 1px solid #303030;
+        font-size: 16px;
+      }
+      #copy button:last-child {
+        border: 0;
+      }
+      #copy button.active {
+        color: var(--ink);
+      }
+      #copy button:last-of-type {
+        margin-bottom: 0.2em;
+      }
+      #copy button span:last-child {
+        margin-left: auto;
+      }
+      #live {
+        position: absolute;
+        overflow: hidden;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(100%);
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (pointer: coarse), (max-width: 760px) {
+        footer {
+          display: none;
+        }
+        #touch {
+          display: flex;
+          justify-content: space-between;
+          gap: 6px;
+          padding: 0 max(3vw, env(safe-area-inset-left)) 0 max(3vw, env(safe-area-inset-right));
+        }
+        #touch div {
+          display: flex;
+          gap: 6px;
+        }
+        #touch button {
+          padding: 10px 14px;
+          min-width: 45px;
+          background: #1e1e1eab;
+          color: #fff;
+          font-size: 17px;
+          border: 1px solid #505050;
+          border-radius: 12px;
+        }
+        #touch button:active {
+          background: #444;
+        }
+        #touch button.available {
+          border-color: var(--ink);
+          color: var(--ink);
+        }
+        #note {
+          bottom: 18%;
+          font-size: 14px;
+        }
+        nav button {
+          width: 35px;
+        }
+      }
+      @media (max-height: 560px) {
+        header {
+          padding-top: max(5px, env(safe-area-inset-top));
+        }
+        nav button {
+          width: 32px;
+        }
+        svg {
+          width: 19px;
+        }
+        #touch,
+        footer {
+          bottom: max(2vh, env(safe-area-inset-bottom));
+        }
+        #touch button {
+          padding: 7px 15px;
+        }
+        #note {
+          font-size: 13px;
+          bottom: 15%;
+          left: 24%;
+          right: 24%;
+        }
+        article {
+          padding: 20px 30px;
+        }
+        h2 {
+          margin: 6px 0 10px;
+        }
+        p {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 600px) {
+        #title {
+          display: none;
+        }
+        #rooms {
+          gap: 7px;
+        }
+        #counter {
+          margin-left: 0;
+          padding-left: 10px;
+        }
+        nav button {
+          width: 32px;
+        }
+        svg {
+          width: 20px;
+        }
+      }
+      @media (max-width: 360px) {
+        #touch button {
+          padding: 8px;
+          min-width: 39px;
+        }
+        #touch div {
+          gap: 4px;
+        }
+      }
+      .lesson {
+        color: #fff;
+        font-size: 1.075em;
+      }
+      .disclosure {
+        font-size: 0.83rem;
+        color: #aaa;
+      }
+      #copy #clue {
+        display: inline-block;
+        color: var(--ink);
+        width: auto;
+        text-align: center;
+        margin: 0.25rem auto 0;
+        border-bottom: 1px solid var(--ink);
+        padding: 0.2em 0;
+      }
+      #copy .clue {
+        color: var(--ink);
+      }
+      .cleared article {
+        max-width: min(95vw, 790px);
+      }
+      .cleared p {
+        max-width: 34em;
+        margin-inline: auto;
+      }
+      .cleared small {
+        text-transform: uppercase;
+      }
+      .cleared #headline {
+        font-size: clamp(25px, 5.2vw, 62px);
+        font-weight: 400;
+        white-space: normal;
+        line-height: 1.42;
+      }
+      .cleared #headline.long {
+        font-size: clamp(21px, 4.15vw, 46px);
+      }
+      .pathArrow {
+        color: var(--ink);
+        font-size: 0.68em;
+        vertical-align: 10%;
+      }
+      .book article {
+        width: 100%;
+        max-width: min(93vw, 970px);
+        padding-top: 1.6em;
+        scrollbar-width: thin;
+        scrollbar-color: #555 transparent;
+      }
+      .book h2 {
+        margin: 0.26em auto 0.55em;
+        font-size: clamp(25px, 3.2vw, 40px);
+      }
+      .book h3 {
+        font-size: 0.77rem;
+        letter-spacing: 0.13em;
+        font-weight: 500;
+        text-transform: uppercase;
+        color: var(--ink);
+        text-align: left;
+        margin: 0.6em 0 0.25em;
+      }
+      .book section {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0 1.65em;
+        margin-top: 0.75rem;
+      }
+      .book h3 {
+        grid-column: 1/-1;
+      }
+      .book #copy button {
+        gap: 0.65em;
+        font-size: clamp(14px, 1.3vw, 16px);
+        margin: 0;
+        border-bottom: 1px solid #303030;
+        line-height: 1.3;
+        align-items: center;
+      }
+      .book #copy button.active {
+        border-bottom: 1px solid var(--ink);
+      }
+      .book #copy button span:first-child {
+        color: #aaa;
+        font-variant-numeric: tabular-nums;
+      }
+      .book #copy button span:last-child {
+        font-size: 0.8em;
+        color: var(--ink);
+      }
+      .book #copy button:hover:not(:disabled) {
+        color: var(--ink);
+      }
+      #note sup {
+        line-height: 0;
+      }
+      @media (max-width: 940px) {
+        .book section {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .book article {
+          max-width: min(96vw, 700px);
+          padding-inline: 15px;
+        }
+      }
+      @media (max-width: 530px) {
+        .book section {
+          gap: 0 13px;
+        }
+        .book #copy button {
+          font-size: 14px;
+          min-height: 44px;
+          gap: 5px;
+        }
+        .book #copy button span:first-child {
+          font-size: 12px;
+        }
+        .book h3 {
+          font-size: 0.71rem;
+        }
+        .book article {
+          padding-inline: 11px;
+        }
+      }
+      @media (max-width: 359px) {
+        .book section {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        header,
+        footer,
+        #note {
+          transition: none;
+        }
+        #veil {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="stage"
+      aria-label="Move your stick figure across the equation. Combine numbers and reach the equals sign."
+    ></canvas>
+    <header>
+      <button id="rooms" title="Choose a room" aria-label="Choose a room">
+        <span class="brand">AXIOM</span>
+        <span id="counter"></span>
+        <span id="title"></span>
+        <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+      </button>
+      <nav>
+        <button id="sound" title="Mute sound (M)" aria-label="Mute sound">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path id="wave" d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+          </svg>
+        </button>
+        <button id="reset" title="Restart room (R)" aria-label="Restart room">
+          <svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg>
+        </button>
+        <button id="help" title="How to play (Esc)" aria-label="How to play">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14M12 17h.01" />
+          </svg>
+        </button>
+        <button id="cinema" title="Hide controls (H)" aria-label="Hide controls">
+          <svg viewBox="0 0 24 24"><path id="corners" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></svg>
+        </button>
+      </nav>
+    </header>
+    <div id="note"></div>
+    <div id="live" role="status"></div>
+    <footer>
+      <div>
+        <kbd>A</kbd>
+        <kbd>D</kbd>
+        Move
+      </div>
+      <div>
+        <kbd>Space</kbd>
+        Jump
+      </div>
+      <div>
+        <kbd>E</kbd>
+        Combine
+      </div>
+      <div>
+        <kbd>Z</kbd>
+        Undo
+      </div>
+      <div>
+        <kbd>R</kbd>
+        Restart
+      </div>
+    </footer>
+    <div id="touch">
+      <div>
+        <button data-key="a" aria-label="Move left">←</button>
+        <button data-key="d" aria-label="Move right">→</button>
+      </div>
+      <div>
+        <button data-key="z" aria-label="Undo">↶</button>
+        <button id="use" data-key="e">Combine</button>
+        <button data-key=" " aria-label="Jump">↑</button>
+      </div>
+    </div>
+    <div id="veil" hidden>
+      <article role="dialog" aria-modal="true" aria-labelledby="headline">
+        <button class="close" aria-label="Close">×</button>
+        <small id="eyebrow"></small>
+        <h2 id="headline"></h2>
+        <div id="copy"></div>
+        <button id="next"></button>
+      </article>
+    </div>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const c = $('stage').getContext('2d', { alpha: false })
+      const amber = '#ff981f',
+        white = '#fafafa',
+        red = '#ff584d',
+        PI = Math.PI,
+        TAU = 2 * PI
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+      const lerp = (a, b, t) => a + (b - a) * t
+      const follow = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt))
+      const smooth = (t) => ((t = clamp(t)), t * t * (3 - 2 * t))
+      const step = (a, b, t) => smooth((t - a) / (b - a))
+      const windowed = (t, a, b, d, e) => step(a, b, t) * (1 - step(d, e, t))
+      const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]
+      const add = (pt, x, y) => [pt[0] + x, pt[1] + y]
+      const ease = (t) => 1 - (1 - clamp(t)) ** 3
+      const pad = (n) => ('0' + n).slice(-2)
+      const compact = matchMedia('(pointer:coarse), (max-width:760px)')
+      const reduced = matchMedia('(prefers-reduced-motion:reduce)')
+      let W, H, S, dpr, camX, camY, zoom, offsetX, offsetY
+      function resize() {
+        W = innerWidth
+        H = innerHeight
+        dpr = Math.min(2, devicePixelRatio)
+        S = Math.min(H / 720, Math.max(W / 1280, Math.min(W / 615, H / 960)))
+        c.canvas.width = Math.round(W * dpr)
+        c.canvas.height = Math.round(H * dpr)
+        if (hero) draw()
+      }
+      function line(pts, color = white, width = 1, round = false) {
+        c.beginPath()
+        for (const pt of pts) c.lineTo(...pt)
+        c.lineWidth = width
+        c.strokeStyle = color
+        c.lineCap = round ? 'round' : 'butt'
+        c.lineJoin = 'round'
+        c.stroke()
+      }
+      function fill(pts, color) {
+        c.beginPath()
+        for (const pt of pts) c.lineTo(...pt)
+        c.fillStyle = color
+        c.fill()
+      }
+      function oval(x, y, rx, ry, col) {
+        c.fillStyle = col
+        c.beginPath()
+        c.ellipse(x, y, rx, ry, 0, 0, TAU)
+        c.fill()
+      }
+      function arc(x, y, r, col, width = 1, a = 0, b = TAU) {
+        c.beginPath()
+        c.arc(x, y, r, a, b)
+        c.strokeStyle = col
+        c.lineWidth = width
+        c.stroke()
+      }
+      function label(text, x, y, size, col = white) {
+        c.font = size + 'px Arial, sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.fillStyle = col
+        c.fillText(text, x, y)
+      }
+      function faded(opacity, fn) {
+        if (opacity <= 0) return
+        c.save()
+        c.globalAlpha *= clamp(opacity)
+        fn()
+        c.restore()
+      }
+      // Each symbol has its own centre, bearings and transform so terms can separate in flight.
+      function advance(ch) {
+        if ('=+−×÷'.includes(ch)) return 0.79
+        if ('²₂⁰³'.includes(ch)) return 0.338
+        if (ch === ' ') return 0.265
+        if ('il.'.includes(ch)) return 0.267
+        if ('θπ'.includes(ch)) return 0.64
+        if (ch === '…') return 0.94
+        if (ch === '≈') return 0.79
+        if (ch === '1') return 0.48
+        if ('()'.includes(ch)) return 0.34
+        return 0.57
+      }
+      function glyph(ch, col) {
+        const bar = (w = 0.55, h = 0.063) => {
+          c.fillStyle = col
+          c.fillRect(-w / 2, -h / 2, w, h)
+        }
+        if ('=+−×÷'.includes(ch)) {
+          if (ch === '=') {
+            c.translate(0, -0.095)
+            bar()
+            c.translate(0, 0.19)
+            bar()
+          } else {
+            if (ch === '×') c.rotate(PI / 4)
+            bar()
+            if (ch === '+' || ch === '×') {
+              c.rotate(PI / 2)
+              bar()
+            }
+            if (ch === '÷') for (let s of [-1, 1]) oval(0, 0.18 * s, 0.049, 0.049, col)
+          }
+        } else if (ch === '1') {
+          fill(
+            [
+              [-0.165, -0.215],
+              [0.017, -0.35],
+              [0.097, -0.35],
+              [0.097, 0.35],
+              [0.014, 0.35],
+              [0.014, -0.252],
+              [-0.117, -0.152],
+            ],
+            col,
+          )
+        } else {
+          c.scale(0.01, 0.01)
+          c.font = ('ieθx'.includes(ch) ? 'italic ' : '') + '100px Arial, sans-serif'
+          c.fillStyle = col
+          c.textAlign = 'center'
+          c.textBaseline = 'alphabetic'
+          c.fillText(ch, 0, 35)
+        }
+      }
+      const tokenCache = new Map()
+      function parts(str) {
+        if (tokenCache.has(str)) return tokenCache.get(str)
+        const out = []
+        const push = (kind, w, label, extra) => out.push({ kind, w, label, extra })
+        for (let i = 0; i < str.length;) {
+          const tail = str.slice(i)
+          const frac = tail.match(/^(\d*π|\d+)\/(\d+)/)
+          const high = tail.match(/^\^\{([^}]+)\}/)
+          const root = tail.match(/^√(\([^()]*\)|\d+|x)/)
+          if (high) {
+            const label = high[1]
+            push('power', width(label, 0.53) + 0.035, label)
+            i += high[0].length
+          } else if (frac) {
+            const [, a, b] = frac
+            push('ratio', Math.max(width(a, 0.58), width(b, 0.58)) + 0.19, a, b)
+            i += frac[0].length
+          } else if (root) {
+            push('root', width(root[1], 0.88) + 0.62, root[1])
+            i += root[0].length
+          } else {
+            const ch = str[i++]
+            push('glyph', advance(ch), ch)
+          }
+        }
+        if (tokenCache.size > 512) tokenCache.clear()
+        tokenCache.set(str, out)
+        return out
+      }
+      function width(str, size) {
+        let w = 0
+        for (const token of parts(str)) w += token.w
+        return w * size
+      }
+      function math(str, x, y, size, col = white, angle = 0) {
+        if (size < 0.001 || !str) return
+        c.save()
+        c.translate(x, y)
+        c.rotate(angle)
+        c.scale(size, size)
+        let cursor = -width(str, 1) / 2
+        for (const { kind, w, label: ch, extra } of parts(str)) {
+          c.save()
+          c.translate(cursor + w * 0.5, 0)
+          if (kind === 'power') math(ch, 0, -0.38, 0.53, col)
+          else if (kind === 'ratio') {
+            math(ch, 0, -0.306, 0.58, col)
+            math(extra, 0, 0.315, 0.58, col)
+            line(
+              [
+                [-w * 0.46, 0],
+                [w * 0.46, 0],
+              ],
+              col,
+              0.044,
+            )
+          } else if (kind === 'root') {
+            const l = -w * 0.5
+            line(
+              [
+                [l + 0.035, -0.035],
+                [l + 0.182, -0.098],
+                [l + 0.339, 0.343],
+                [l + 0.524, -0.47],
+                [-l - 0.01, -0.47],
+              ],
+              col,
+              0.05,
+            )
+            math(ch, 0.282, 0.03, 0.88, col)
+          } else if (ch === '²' || ch === '₂' || ch === '⁰' || ch === '³') {
+            math(ch === '⁰' ? '0' : ch === '³' ? '3' : '2', 0, ch === '₂' ? 0.247 : -0.355, 0.55, col)
+          } else glyph(ch, col)
+          c.restore()
+          cursor += w
+        }
+        c.restore()
+      }
+      // IDs are permanent for saves and the playtest database. The array controls story order.
+      const chapters = [
+        'Arithmetic',
+        'Beyond whole numbers',
+        'Powers and roots',
+        'The complex plane',
+        'The circle',
+      ]
+      const levels = [
+        {
+          id: 1,
+          name: 'First Principles',
+          start: 1,
+          goal: 3,
+          ops: ['+1', '+1'],
+          floor: [550, 550, 550, 550],
+          scene: 'line',
+          hint: 'Move beside the first +1.',
+          lesson: 'Your number travels with you. Each +1 moves it one step to the right.',
+          fact: 'Each +1 moved your number one place along the line.',
+        },
+        {
+          id: 2,
+          name: 'The Difference',
+          start: 5,
+          goal: 4,
+          ops: ['−3', '+2', '−1'],
+          floor: [525, 466, 525, 440, 495],
+          scene: 'line',
+          hint: 'Make 4. Jump the gaps and skip any terms you don’t need.',
+          lesson: 'Subtract to move left. You can skip a symbol by jumping past it.',
+          fact: 'Losing three and gaining two takes you to the same place as losing one.',
+        },
+        {
+          id: 3,
+          name: 'Order Matters',
+          start: 2,
+          goal: 10,
+          ops: ['×2', '+3', '−1'],
+          floor: [539, 465, 415, 495, 446],
+          sparks: [2],
+          scene: 'array',
+          hint: 'Make 10. What would you need to double?',
+          lesson: 'You can come back for a symbol. Multiply after adding to double the whole sum.',
+          fact: 'You doubled 5 to get 10. Doubling 2 first and adding 3 would give 7.',
+        },
+        {
+          id: 4,
+          name: 'In Two',
+          start: 10,
+          goal: 3,
+          ops: ['÷2', '−4', '+1'],
+          floor: [505, 435, 524, 450, 500],
+          sparks: [1],
+          scene: 'fraction',
+          hint: 'Make 3. Which number do you want to halve?',
+          lesson: 'Division shares your number equally. For 3 in each half, start with 6.',
+          fact: 'Six splits into two groups of three.',
+        },
+        {
+          id: 9,
+          name: 'Below Zero',
+          start: 2,
+          goal: -6,
+          ops: ['×2', '−5', '+1'],
+          floor: [535, 490, 417, 482, 526],
+          scene: 'line',
+          hint: 'Reach −6. Keep going left when you pass zero.',
+          lesson:
+            'Subtracting more than you carry takes you below zero. Doubling a negative takes it farther left.',
+          fact: 'Doubling −3 moves twice as far to the left of zero.',
+        },
+        {
+          id: 10,
+          name: 'Half Steps',
+          start: 3,
+          goal: 2.5,
+          ops: ['+1', '÷2', '×2'],
+          floor: [508, 443, 510, 475, 416],
+          scene: 'fraction',
+          hint: 'Make 5/2. A whole step is two halves.',
+          lesson: 'Half of 3 is 3/2. Adding one whole adds two more halves.',
+          fact: 'Five halves fill two whole circles and half of a third.',
+        },
+        {
+          id: 11,
+          name: 'Square It',
+          start: 2,
+          goal: 16,
+          ops: ['x²', '+2', '×3'],
+          floor: [535, 462, 411, 467, 519],
+          sparks: [3],
+          scene: 'square',
+          hint: 'Build a square with 16 dots. x stands for your number.',
+          lesson: 'The x² symbol multiplies your number by itself. A 4 by 4 square holds 16 dots.',
+          fact: 'Four rows of four dots make 4², or 16.',
+        },
+        {
+          id: 12,
+          name: 'Find the Side',
+          start: 12,
+          goal: 4,
+          ops: ['√x', '×2', '+4'],
+          floor: [521, 448, 513, 437, 480],
+          scene: 'square',
+          hint: 'Find a square with side 4. √x recovers the side length.',
+          lesson: 'Use the square root to undo squaring a positive number. Build the right area first.',
+          fact: 'The side of a square with area 16 is √16, or 4.',
+        },
+        {
+          id: 13,
+          name: 'The Diagonal',
+          start: 1,
+          goal: Math.SQRT2,
+          ops: ['√x', '+1', '×3'],
+          floor: [537, 468, 405, 482, 535],
+          scene: 'diagonal',
+          hint: 'Find the diagonal of a unit square. Its length squared is 1 + 1.',
+          lesson: 'The two shorter sides have length 1. Add their squares, then take the square root.',
+          fact: 'The diagonal is exactly √2. Its decimal expansion begins 1.4142 and never repeats.',
+        },
+        {
+          id: 8,
+          name: 'The Exponential',
+          start: 8,
+          goal: 1,
+          ops: ['÷2', '', '÷2'],
+          floor: [529, 490, 527, 490, 529],
+          scene: 'clock',
+          timed: true,
+          hint: 'Halve 8 down to 1. The two sides recharge each other.',
+          lesson:
+            'Dividing by 2 lowers the exponent by one. Alternate sides to outrun the clock. The clock starts when you move.',
+          fact: 'Each halving takes one power off 2. The last step leaves 2⁰ = 1.',
+        },
+        {
+          id: 14,
+          name: 'Count the Powers',
+          start: 2,
+          goal: 5,
+          ops: ['log₂', 'x²', '×8'],
+          floor: [521, 448, 516, 440, 498],
+          sparks: [2],
+          scene: 'log',
+          hint: 'Make 5. log₂ counts the doublings from 1.',
+          lesson: 'The logarithm asks which power of 2 gives your number. Five doublings from 1 reach 32.',
+          fact: 'It takes five doublings to reach 32 from 1, so log₂(32) = 5.',
+        },
+        {
+          id: 15,
+          name: 'A New Direction',
+          start: 1,
+          goal: [0, 1],
+          ops: ['√x', '−2', '+1'],
+          floor: [532, 467, 420, 484, 528],
+          scene: 'plane',
+          hint: 'Make i. Try the square root of a negative number.',
+          lesson:
+            'No real number squares to −1. The imaginary unit i does. Find −1 and take its principal square root.',
+          fact: 'The principal square root of −1 is i. It lives one step above zero.',
+        },
+        {
+          id: 5,
+          name: 'A Quarter Turn',
+          start: 2,
+          goal: [0, 2],
+          ops: ['×i', '+2', '×2'],
+          floor: [527, 455, 420, 478, 532],
+          sparks: [2],
+          scene: 'plane',
+          hint: 'Bring 2 to the vertical axis. Keep its distance from zero.',
+          lesson: 'Multiplying by i rotates any nonzero number a quarter turn counterclockwise.',
+          fact: 'A quarter turn carried 2 up to 2i without changing its distance from zero.',
+        },
+        {
+          id: 6,
+          name: 'The Other Side',
+          start: 3,
+          goal: -3,
+          ops: ['×i', '−2', '×i'],
+          floor: [515, 430, 501, 426, 505],
+          sparks: [1, 3],
+          scene: 'plane',
+          hint: 'Make −3. What do two quarter turns do?',
+          lesson: 'Use i twice to rotate through half a circle.',
+          fact: 'Two quarter turns make a half turn. That’s why i² = −1.',
+        },
+        {
+          id: 16,
+          name: 'Two Axes',
+          start: 2,
+          goal: [1, 2],
+          ops: ['+1', '×i', '−2'],
+          floor: [531, 465, 498, 423, 479],
+          sparks: [3],
+          scene: 'plane',
+          hint: 'Reach 1 + 2i. Go up two units and right one.',
+          lesson:
+            'A real step moves sideways, even when your number is imaginary. Make 2i before stepping right.',
+          fact: 'The real part is 1. The imaginary part is 2. Together they mark one point.',
+        },
+        {
+          id: 7,
+          name: 'Through Zero',
+          start: 2,
+          goal: -8,
+          ops: ['×i', '+2', '×i', '×2'],
+          floor: [528, 448, 516, 430, 495, 441],
+          sparks: [2, 3],
+          scene: 'plane',
+          hint: 'Reach −8. Stretch the radius and turn it twice.',
+          lesson:
+            'Build 4 before the first turn. You can double the radius before, between or after the turns.',
+          fact: 'A half turn takes 4 to −4. Doubling gives −8.',
+        },
+        {
+          id: 17,
+          name: 'Half a Circle',
+          start: 0,
+          goal: PI,
+          ops: ['+π/3', '+π/2', '+π/6', '−π/4'],
+          floor: [535, 480, 435, 485, 513, 464],
+          scene: 'circle',
+          angle: true,
+          angleGoal: true,
+          hint: 'Sweep out π radians. That’s half a circle.',
+          lesson:
+            'A quarter turn is π/2 radians. Add angles like fractions. One half, one third and one sixth make a whole.',
+          fact: 'Your three arcs add up to π radians, or 180°.',
+        },
+        {
+          id: 18,
+          name: 'Cast a Shadow',
+          start: PI / 6,
+          goal: -0.5,
+          ops: ['sin', '+π/2', '+π', 'cos'],
+          floor: [518, 451, 508, 438, 487, 529],
+          scene: 'wave',
+          angle: true,
+          hint: 'Find −1/2. Cosine reads across the circle. Sine reads up.',
+          lesson:
+            'Turn the point first. Its horizontal position is cos θ and its vertical position is sin θ. Try a quarter turn, then read across.',
+          fact: 'Cosine reads the horizontal coordinate. Sine reads the vertical coordinate. Either can trace a wave.',
+        },
+        {
+          id: 19,
+          name: 'Euler’s Formula',
+          start: 0,
+          goal: [0, 2],
+          ops: ['+π/6', 'e^{iθ}', '+π/3', '×2'],
+          floor: [525, 460, 513, 434, 495, 444],
+          sparks: [2],
+          scene: 'euler',
+          angle: true,
+          hint: 'Build a quarter turn. eⁱᶿ turns the angle into a point.',
+          lesson:
+            'Add angles to make π/2. Euler’s formula combines cos θ and i sin θ into the point eⁱᶿ. Then stretch its radius.',
+          fact: 'At π/2, cosine is 0 and sine is 1. Euler’s formula gives i, which you stretched to 2i.',
+        },
+        {
+          id: 20,
+          name: 'One Last Turn',
+          start: 0,
+          goal: 0,
+          ops: ['+π/3', 'e^{iθ}', '+2π/3', '+1'],
+          floor: [531, 478, 418, 482, 442, 517],
+          scene: 'finale',
+          angle: true,
+          finale: true,
+          hint: 'Return to zero. Find the point opposite 1, then add 1.',
+          lesson:
+            'Combine the arcs to make π radians. Convert that angle to a point with Euler’s formula. The last +1 brings it home.',
+          fact: 'Half a turn lands on −1. Adding 1 brings you home to zero.',
+        },
+      ]
+      const lastRoom = levels.length - 1
+      const isPlane = () => ['plane', 'circle', 'wave', 'euler', 'finale'].includes(level.scene)
+      const isAngleOp = (op) => op.includes('π')
+      const projects = (op) => ['sin', 'cos', 'e^{iθ}'].includes(op)
+      const isPrefix = (op) => ['√x', 'log₂', 'sin', 'cos', 'e^{iθ}'].includes(op)
+      const canUse = (op, asAngle = angleMode) => !!op && (isAngleOp(op) || projects(op)) === asAngle
+      const spokenOp = (op) => (op === 'e^{iθ}' ? 'eⁱᶿ' : op)
+      let index,
+        level,
+        platforms,
+        runes,
+        goal,
+        hero,
+        value,
+        history,
+        particles,
+        elapsed,
+        bossTimer,
+        notice,
+        won,
+        paused,
+        keys,
+        jump,
+        coyote,
+        checkpoint,
+        invuln,
+        unlocked = 0,
+        complete = false,
+        cast,
+        gateTime,
+        ending,
+        turn,
+        rest,
+        opening,
+        initial,
+        zoomBump,
+        shock,
+        lastHint = ''
+      // Retain legacy clears by puzzle ID, including the rooms that moved.
+      let angleMode = false,
+        stuck = false,
+        clockRunning = false,
+        gateSound = false,
+        entrySound = false
+      const cleared = new Set()
+      try {
+        const prior =
+          localStorage.axiomWin === 'yes' ? 8 : clamp(Math.floor(Number(localStorage.axiomRoom) || 0), 0, 7)
+        for (let i = 1; i <= prior; i++) cleared.add(i)
+        const save = JSON.parse(localStorage.axiomClears || '[]')
+        if (Array.isArray(save)) for (const id of save) if (levels.some((l) => l.id === id)) cleared.add(id)
+      } catch {}
+      function findNext() {
+        const next = levels.findIndex((l) => !cleared.has(l.id))
+        complete = next < 0
+        unlocked = complete ? lastRoom : next
+      }
+      findNext()
+      // Short procedural foley. Each contact has its own dry transient and a damped body.
+      let ac,
+        bus,
+        audioNow = () => ac.currentTime,
+        muted = false
+      const samples = new Map()
+      const voices = new Set()
+      const kit = {
+        pin: [
+          0.054,
+          0.72,
+          0.003,
+          [
+            [2960, 2330, 0.0034, 0.32],
+            [1380, 1180, 0.009, 0.38],
+            [510, 390, 0.006, 0.32],
+          ],
+        ],
+        key: [
+          0.072,
+          0.82,
+          0.0044,
+          [
+            [3380, 3016, 0.004, 0.19],
+            [1870, 1740, 0.0082, 0.25],
+            [928, 680, 0.0084, 0.39],
+            [425, 392, 0.011, 0.24],
+          ],
+        ],
+        tap: [
+          0.083,
+          0.56,
+          0.004,
+          [
+            [1260, 850, 0.007, 0.44],
+            [635, 488, 0.015, 0.53],
+            [2840, 2340, 0.005, 0.16],
+          ],
+        ],
+        block: [
+          0.097,
+          0.6,
+          0.006,
+          [
+            [540, 330, 0.016, 0.59],
+            [1270, 940, 0.006, 0.33],
+            [2210, 1740, 0.007, 0.21],
+            [205, 166, 0.016, 0.31],
+          ],
+        ],
+        clap: [
+          0.12,
+          0.97,
+          0.01,
+          [
+            [1640, 1190, 0.004, 0.27],
+            [800, 452, 0.011, 0.53],
+            [321, 235, 0.019, 0.5],
+          ],
+        ],
+        thud: [
+          0.175,
+          0.42,
+          0.008,
+          [
+            [212, 95, 0.028, 0.57],
+            [129, 81, 0.055, 0.45],
+            [545, 329, 0.009, 0.38],
+          ],
+        ],
+        ring: [
+          0.31,
+          0.14,
+          0.004,
+          [
+            [1420, 1420, 0.065, 0.35],
+            [2130, 2130, 0.042, 0.18],
+            [3509, 3509, 0.028, 0.12],
+            [710, 710, 0.049, 0.32],
+          ],
+        ],
+        whip: [0.128, 0.91, 0.095, []],
+        slide: [0.26, 0.8, 0.19, []],
+        dust: [
+          0.15,
+          0.86,
+          0.029,
+          [
+            [378, 180, 0.018, 0.33],
+            [117, 80, 0.022, 0.37],
+          ],
+        ],
+        crack: [
+          0.114,
+          0.97,
+          0.017,
+          [
+            [1360, 320, 0.011, 0.45],
+            [540, 346, 0.013, 0.59],
+          ],
+        ],
+        bass: [
+          0.44,
+          0.08,
+          0.032,
+          [
+            [112, 60, 0.116, 0.54],
+            [196, 82, 0.061, 0.31],
+          ],
+        ],
+        hum: [
+          0.55,
+          0.02,
+          0.018,
+          [
+            [440, 440, 0.156, 0.44],
+            [880, 880, 0.1, 0.2],
+            [1322, 1322, 0.069, 0.1],
+          ],
+        ],
+      }
+      function sample(type) {
+        if (samples.has(type)) return samples.get(type)
+        const [seconds, noise, decay, modes] = kit[type]
+        const f = ac.sampleRate,
+          count = Math.floor(seconds * f)
+        const buffer = ac.createBuffer(1, count, f),
+          data = buffer.getChannelData(0)
+        let seed = 76183 + Object.keys(kit).indexOf(type) * 494,
+          lo = 0,
+          hi = 0,
+          prev = 0,
+          peak = 0
+        const air = type === 'whip' || type === 'slide'
+        for (let n = 0; n < count; n++) {
+          const t = n / f,
+            x = n / count
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+          const rnd = seed / 2147483648 - 1
+          const sweep = Math.sin(PI * x)
+          lo += (rnd - lo) * (air ? 0.024 + 0.15 * sweep * sweep : 0.079)
+          hi += (rnd - hi) * (air ? 0.004 + 0.028 * sweep : 0.47)
+          let v =
+            (air
+              ? (lo - hi) * 2.15 * sweep ** 1.4
+              : (0.61 * (rnd - prev) + 0.72 * (hi - lo)) * Math.exp(-t / decay)) * noise
+          prev = rnd
+          if (type === 'clap' || type === 'crack') {
+            for (const lag of [0.0032, 0.0068, 0.0112, 0.019]) {
+              if (t >= lag) v += (rnd - lo) * 0.48 * Math.exp(-(t - lag) / 0.0027)
+            }
+          }
+          if (type === 'key') {
+            // The return of the spring is a small, second contact.
+            for (const [lag, amp] of [
+              [0.006, 0.51],
+              [0.013, 0.28],
+              [0.025, 0.08],
+            ]) {
+              const dt = t - lag
+              if (dt >= 0) v += amp * (rnd - lo + 0.44 * Math.sin(784 * dt * TAU)) * Math.exp(-dt / 0.003)
+            }
+          }
+          for (const [a, b, d, volume] of modes) {
+            const phase = TAU * (b * t + (a - b) * d * (1 - Math.exp(-t / d)))
+            v += volume * Math.sin(phase) * Math.exp(-t / d)
+          }
+          v *= Math.min(1, t / (air ? 0.004 : 0.00022)) * Math.min(1, (seconds - t) * 140)
+          data[n] = v
+          peak = Math.max(peak, Math.abs(v))
+        }
+        const norm = 0.91 / Math.max(0.001, peak)
+        for (let n = 0; n < count; n++) data[n] *= norm
+        samples.set(type, buffer)
+        return buffer
+      }
+      function audioReady() {
+        if (muted || !window.AudioContext) return
+        try {
+          if (!ac) {
+            ac = new AudioContext({ latencyHint: 'interactive' })
+            audioNow = () => ac.currentTime
+          }
+          if (!bus) {
+            // Soft saturation without a look-ahead delay on individual clicks.
+            bus = ac.createGain()
+            if (ac.createWaveShaper) {
+              const soft = ac.createWaveShaper()
+              soft.curve = Float32Array.from(
+                { length: 2049 },
+                (_, i) => 0.945 * Math.tanh((i / 1024 - 1) * 1.79),
+              )
+              bus.connect(soft).connect(ac.destination)
+            } else bus.connect(ac.destination)
+          }
+          if (ac.state === 'suspended' && ac.resume && !ac.startRendering) ac.resume().catch(() => {})
+        } catch {}
+      }
+      function play(type, volume = 1, rate = 1, delay = 0, pan = 0) {
+        if (!ac || !bus || muted || volume <= 0) return
+        const src = ac.createBufferSource(),
+          gain = ac.createGain()
+        src.buffer = sample(type)
+        src.playbackRate.value = rate
+        gain.gain.value = volume
+        src.connect(gain)
+        if (pan && ac.createStereoPanner) {
+          const pos = ac.createStereoPanner()
+          pos.pan.value = clamp(pan, -0.8, 0.8)
+          gain.connect(pos).connect(bus)
+        } else gain.connect(bus)
+        voices.add(src)
+        src.onended = () => {
+          voices.delete(src)
+          src.disconnect()
+          gain.disconnect()
+        }
+        src.start(audioNow() + delay)
+      }
+      let accent = 0
+      function fx(event, op = '') {
+        if (!ac || !bus || muted) return
+        const pan = hero ? clamp((hero.x - camX) / 780, -0.57, 0.57) : 0
+        const hit = (type, volume, rate = 1, time = 0, pos = pan) => play(type, volume, rate, time, pos)
+        const jitter = 1 + Math.sin(++accent * 137) * 0.04
+        if (event === 'tap-in') hit('block', 0.25, 1.12)
+        if (event === 'step') {
+          hit('block', 0.119, jitter * 1.24)
+          hit('key', 0.054, hero.stride < 0.5 ? 1.12 : 0.82, 0.005)
+        }
+        if (event === 'leap') {
+          hit('block', 0.3, 1.2)
+          hit('whip', 0.15, 1.37, 0.008)
+        }
+        if (event === 'land') {
+          hit('thud', 0.42, jitter)
+          hit('tap', 0.36, 0.84)
+          hit('pin', 0.092, 1.07, 0.023)
+        }
+        if (event === 'touch') {
+          hit('pin', 0.29, jitter)
+          hit('key', 0.23, 1.22, 0.013)
+        }
+        if (event === 'button') {
+          hit('key', 0.41, 1.18)
+          hit('tap', 0.19, 0.92, 0.022)
+        }
+        if (event === 'no') {
+          hit('block', 0.37, 0.69)
+          hit('block', 0.24, 0.55, 0.061)
+        }
+        if (event === 'lift') {
+          hit('block', 0.47, 1.12)
+          hit('key', 0.59, 1.17, 0.014)
+          hit('whip', 0.205, 0.96, 0.074)
+        }
+        if (event === 'latch') {
+          hit('tap', 0.41, 1.14)
+          hit('pin', 0.42, 1.18, 0.021)
+        }
+        if (event === 'snap') {
+          hit('clap', 0.72, jitter)
+          hit('thud', 0.49, 1.33)
+          hit('pin', 0.4, 1.06, 0.012)
+          if (op === '√x' || op === 'x²' || op === 'log₂') {
+            for (let i = 0; i < 5; i++)
+              hit(
+                'tap',
+                0.29 - i * 0.026,
+                op === '√x' ? 1.4 - i * 0.11 : 0.83 + i * 0.16,
+                0.048 * i + 0.055,
+                (i - 2) * 0.18,
+              )
+          } else if (op === '×i' || isAngleOp(op) || projects(op)) {
+            hit('slide', 0.24, 0.88, 0.031, -pan)
+            for (let i = 0; i < 4; i++) hit('pin', 0.28 - i * 0.025, 0.9 + i * 0.17, 0.048 + i * 0.054, -pan)
+          } else if (op[0] === '÷') {
+            hit('tap', 0.21, 1.27, 0.074, -0.35)
+            hit('tap', 0.27, 1.1, 0.128, 0.35)
+          } else if (op[0] === '×') {
+            hit('block', 0.25, 1.23, 0.065)
+            hit('block', 0.2, 1.55, 0.105)
+          }
+          if (ready()) {
+            hit('ring', 0.2, 1.11, 0.029)
+            hit('bass', 0.27, 1.43, 0.008)
+          }
+        }
+        if (event === 'catch') {
+          hit('key', 0.49, jitter * 0.86)
+          hit('block', 0.33, 0.94, 0.009)
+        }
+        if (event === 'arc') {
+          hit('pin', 0.18, jitter * 1.25)
+        }
+        if (event === 'gate') {
+          hit('slide', 0.24, 0.84)
+          hit('block', 0.39, 0.7, 0.087)
+          hit('clap', 0.36, 0.76, 0.209)
+          hit('ring', 0.15, 0.83, 0.228)
+        }
+        if (event === 'undo') {
+          hit('whip', 0.17, 1.6)
+          hit('tap', 0.38, 1.33, 0.024)
+          hit('tap', 0.41, 0.84, 0.081)
+        }
+        if (event === 'fall') {
+          hit('crack', 0.58, 0.76)
+          hit('dust', 0.31, 0.71, 0.026)
+          hit('block', 0.34, 0.69, 0.159)
+        }
+        if (event === 'double') {
+          hit('thud', 0.52, 0.84)
+          hit('crack', 0.41, 1.06, 0.04)
+          hit('whip', 0.21, 0.73, 0.061)
+        }
+        if (event === 'finish') {
+          hit('block', 0.48, 0.79)
+          hit('slide', 0.35, 0.75)
+          hit('bass', 0.42, 0.9)
+          for (const [i, n] of [1, 1.5, 2].entries()) {
+            hit('pin', 0.22, 1 + i * 0.12, 0.1 + i * 0.07)
+            hit('hum', 0.1, 0.75 * n, 0.09 + i * 0.07)
+          }
+          hit('clap', 0.34, 0.77, 0.435)
+          hit('block', 0.48, 0.68, 0.448)
+        }
+        if (event === 'final') {
+          hit('slide', 0.28, 0.52)
+          hit('bass', 0.36, 0.76, 0.08)
+          for (const [i, n] of [1, 1.5, 2, 2.5, 3, 4].entries()) {
+            hit('tap', 0.35, 0.8 + i * 0.11, 0.16 + i * 0.083, (i - 2) * 0.18)
+            hit('hum', 0.18, n * 0.59, 0.16 + i * 0.083)
+          }
+          hit('clap', 0.7, 0.78, 0.895)
+          hit('bass', 0.52, 0.72, 0.897)
+          hit('ring', 0.2, 0.69, 0.92)
+        }
+      }
+      function say(s, d = 2) {
+        notice = d
+        $('note').textContent = s
+        $('note').classList.add('alert')
+        $('live').textContent = s
+        lastHint = ''
+      }
+      const tiny = 1e-9
+      const closeTo = (a, b) => Math.abs(a - b) < tiny
+      const cleanNumber = (a) => (closeTo(a, Math.round(a)) ? Math.round(a) : a)
+      const pair = (n) => (Array.isArray(n) ? n.slice() : [n, 0])
+      const equalPair = (a, b) => closeTo(a[0], b[0]) && closeTo(a[1], b[1])
+      function angleText(a) {
+        if (closeTo(a, 0)) return '0'
+        const units = Math.round((Math.abs(a) * 12) / PI)
+        const factor = [12, 6, 4, 3, 2, 1].find((n) => units % n === 0)
+        const n = units / factor,
+          d = 12 / factor
+        return (a < 0 ? '−' : '') + (n === 1 ? '' : n) + 'π' + (d === 1 ? '' : '/' + d)
+      }
+      function scalarText(a) {
+        const v = Math.abs(cleanNumber(a)),
+          sign = a < -tiny ? '−' : ''
+        if (Number.isInteger(v)) return sign + v
+        for (const d of [2, 3, 4, 6, 8, 12, 16]) {
+          if (closeTo(v * d, Math.round(v * d))) return sign + Math.round(v * d) + '/' + d
+        }
+        for (const d of [1, 2, 3, 4]) {
+          const square = Math.round((v * d) ** 2)
+          if (square > 0 && closeTo(square, (v * d) ** 2)) {
+            let f = 1
+            for (let k = 2; k * k <= square; k++) if (square % (k * k) === 0) f = k
+            return sign + (f === 1 ? '' : f) + '√' + square / (f * f) + (d > 1 ? '/' + d : '')
+          }
+        }
+        return sign + Number(v.toFixed(3)) + '…'
+      }
+      function fmt([a, b], asAngle = false) {
+        if (asAngle) return angleText(a)
+        if (closeTo(b, 0)) return scalarText(a)
+        const real = closeTo(a, 0) ? '' : scalarText(a)
+        const mag = closeTo(Math.abs(b), 1) ? '' : scalarText(Math.abs(b))
+        return real + (b < 0 ? '−' : real ? '+' : '') + mag + 'i'
+      }
+      function heldText() {
+        return fmt(value, angleMode)
+      }
+      function goalText() {
+        return fmt(goal, !!level.angleGoal)
+      }
+      function matched(v, asAngle) {
+        return asAngle === !!level.angleGoal && equalPair(v, goal)
+      }
+      function ready() {
+        return matched(value, angleMode)
+      }
+      function nearExit() {
+        return hero.floor === platforms.length - 1 && Math.abs(hero.x - 1140) < 40
+      }
+      function nearest() {
+        return runes.find(
+          (r) =>
+            !r.used && Math.abs(r.x - hero.x) < (index === 0 ? 138 : 92) && Math.abs(r.floor - hero.y) < 92,
+        )
+      }
+      function calculate([a, b], op) {
+        let out
+        if (isAngleOp(op)) {
+          const m = op.match(/^([+−])(\d*)π(?:\/(\d+))?$/)
+          const arc = ((m[1] === '−' ? -1 : 1) * Number(m[2] || 1) * PI) / Number(m[3] || 1)
+          out = [a + arc, 0]
+        } else if (op === 'sin') out = [Math.sin(a), 0]
+        else if (op === 'cos') out = [Math.cos(a), 0]
+        else if (op === 'e^{iθ}') out = [Math.cos(a), Math.sin(a)]
+        else if (op === 'x²') out = [a * a - b * b, 2 * a * b]
+        else if (op === '√x') {
+          const r = Math.hypot(a, b)
+          out = [Math.sqrt(Math.max(0, (r + a) / 2)), (b < 0 ? -1 : 1) * Math.sqrt(Math.max(0, (r - a) / 2))]
+        } else if (op === 'log₂') {
+          if (a <= 0 || b !== 0) return null
+          out = [Math.log2(a), 0]
+        } else if (op === '×i') out = [-b, a]
+        else {
+          const n = Number(op.slice(1))
+          if (op[0] === '+') out = [a + n, b]
+          if (op[0] === '−') out = [a - n, b]
+          if (op[0] === '÷' && n) out = [a / n, b / n]
+          if (op[0] === '×') out = [a * n, b * n]
+        }
+        return out?.every(Number.isFinite) ? out.map(cleanNumber) : null
+      }
+      // Follow at most four unused symbols. Give a nudge only on request or at a dead end.
+      function findRoute(v = value, asAngle = angleMode, left = runes.filter((r) => !r.used)) {
+        if (matched(v, asAngle)) return []
+        if (level.timed) return left.length ? [left[0]] : null
+        for (const r of left) {
+          if (!canUse(r.op, asAngle)) continue
+          const next = calculate(v, r.op)
+          if (!next) continue
+          const rest = findRoute(
+            next,
+            asAngle && !projects(r.op),
+            left.filter((q) => q !== r),
+          )
+          if (rest) return [r, ...rest]
+        }
+        return null
+      }
+      function expression(before, op) {
+        const inner =
+          before.startsWith('−') || /[+−]/.test(before.slice(1)) || before.includes('/')
+            ? '(' + before + ')'
+            : before
+        if (op === '√x' && level.scene === 'diagonal' && before === '2') return '√(1²+1²)'
+        if (op === '√x') return '√' + inner
+        if (op === 'x²') return inner + '²'
+        if (op === 'log₂' || op === 'sin' || op === 'cos') return op + '(' + before + ')'
+        if (op === 'e^{iθ}') return 'e^{' + (before === '0' ? 'i·0' : before.replace('π', 'iπ')) + '}'
+        return (op.startsWith('×') || op.startsWith('÷') ? inner : before) + op
+      }
+      function describeRule() {
+        if (ready()) return 'Walk through the open door.'
+        if (level.timed && history.length) return 'Use the other ÷2. Each halving removes one power of 2.'
+        if (level.angle) {
+          if (!angleMode)
+            return level.finale
+              ? 'You have a point now. Bring it back to zero.'
+              : 'Stretch your point to reach ' + goalText() + '.'
+          if (level.scene === 'wave')
+            return 'Find −1/2. Read the horizontal coordinate with cos or the vertical with sin.'
+          if (level.scene === 'euler' && closeTo(value[0], PI / 2))
+            return 'A quarter turn. Convert the angle to a point with eⁱᶿ.'
+          if (level.finale && closeTo(value[0], PI)) return 'A half turn. Use eⁱᶿ to turn π into a point.'
+        }
+        if (index === 0 && history.length) return 'Move to the other +1.'
+        return level.hint
+      }
+      function mistake(op) {
+        if (!canUse(op))
+          return angleMode
+            ? 'Turn the angle into a point with eⁱᶿ first.'
+            : 'An angle is needed here. Undo the last step.'
+        return 'A real logarithm needs a positive number.'
+      }
+      function updateHint() {
+        const r = nearest()
+        $('use').classList.toggle('available', !!r && canUse(r.op) && !ready())
+        if (notice > 0) return
+        let hint = describeRule()
+        const undoKey = compact.matches ? 'Tap <strong>↶</strong>' : 'Press <strong>Z</strong>'
+        if (!ready()) {
+          if (stuck) hint = 'No path to ' + goalText() + ' from here. ' + undoKey + ' to undo.'
+          else if (r && !canUse(r.op)) hint = mistake(r.op)
+          else if (r) {
+            const expr = expression(heldText(), r.op).replace(/\^\{(.+)\}/g, '<sup>$1</sup>')
+            hint =
+              (compact.matches ? 'Tap <strong>Combine</strong>' : 'Press <strong>E</strong>') +
+              ' for ' +
+              expr +
+              '.'
+          } else if (nearExit())
+            hint =
+              'You have ' +
+              heldText() +
+              '. ' +
+              (angleMode && !level.angleGoal ? 'Use your angle to make ' : 'Bring ') +
+              goalText() +
+              ' to the equals sign.'
+        }
+        if (lastHint !== hint) {
+          lastHint = hint
+          $('note').innerHTML = hint
+          $('note').classList.remove('alert')
+        }
+      }
+      function centre(k) {
+        const [x, , w] = platforms[k]
+        return x + w * 0.5
+      }
+      // Only a hosted playtest can report. Opening the file locally stays offline.
+      const localTicket = document.querySelector('meta[name=playtest]')?.content
+      const atPages =
+        window.location?.origin === 'https://rf-hud.github.io' &&
+        /^\/axiom\/(index\.html)?$/.test(window.location.pathname)
+      const service = atPages && document.querySelector('meta[name=axiom-api]')?.content
+      const reporting = !!(localTicket || service) && !navigator.globalPrivacyControl
+      let attempt
+      let grant = localTicket,
+        sending = false,
+        retryWait = 1000,
+        retryTimer = 0
+      const pending = new Map()
+      function beginAttempt() {
+        if (!reporting || attempt || !crypto.randomUUID) return
+        attempt = { attempt: crypto.randomUUID(), room: level.id, moves: 0, undos: 0, falls: 0, at: elapsed }
+        report('started')
+      }
+      function report(state) {
+        if (!attempt) return
+        const { at, ...stats } = attempt
+        if (state !== 'started' && state !== 'paused') attempt = undefined
+        const ms = Math.min(86400000, Math.max(0, Math.round((elapsed - at) * 1000)))
+        // Replace intermediate updates with the latest result while the network is down.
+        pending.set(stats.attempt, { ...stats, ms, state })
+        if (pending.size > 256) pending.delete(pending.keys().next().value)
+        void flushReports()
+      }
+      async function postSummary(event) {
+        const headers = { 'Content-Type': 'application/json' }
+        if (service) headers.Authorization = 'Bearer ' + grant
+        const response = await fetch(service ? service + '/attempt' : '/api/attempt', {
+          method: 'POST',
+          credentials: service ? 'omit' : 'same-origin',
+          headers,
+          keepalive: true,
+          referrerPolicy: 'no-referrer',
+          redirect: 'error',
+          body: JSON.stringify(service ? event : { ...event, ticket: grant }),
+        })
+        if (response.ok) {
+          if (pending.get(event.attempt) === event) pending.delete(event.attempt)
+        } else if (response.status === 401 && service) {
+          grant = null
+        } else if (response.status < 500 && response.status !== 429) {
+          if (pending.get(event.attempt) === event) pending.delete(event.attempt)
+        }
+      }
+      async function flushReports() {
+        if (!reporting || sending || !pending.size) return
+        clearTimeout(retryTimer)
+        sending = true
+        let more = false
+        try {
+          if (service && !grant) {
+            const response = await fetch(service + '/session', {
+              method: 'POST',
+              credentials: 'omit',
+              referrerPolicy: 'no-referrer',
+              redirect: 'error',
+              cache: 'no-store',
+              keepalive: true,
+            })
+            if (!response.ok) return
+            grant = (await response.json()).ticket
+            if (!grant) return
+          }
+          // Small batches keep network work out of the animation loop.
+          const batch = [...pending.values()].slice(0, 4)
+          await Promise.allSettled(batch.map(postSummary))
+          more = batch.every((event) => event !== pending.get(event.attempt))
+          if (more) retryWait = 1000
+        } catch {
+          // A rejected fetch never interrupts a jump, a save or a room transition.
+        } finally {
+          sending = false
+          if (pending.size) {
+            retryTimer = setTimeout(flushReports, more ? 0 : retryWait)
+            if (!more) retryWait = Math.min(30000, retryWait * 2)
+          }
+        }
+      }
+      addEventListener('online', flushReports)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) report('paused')
+        else void flushReports()
+      })
+      function start(i) {
+        if (attempt) report(i === index ? 'restarted' : 'switched')
+        index = i
+        level = levels[i]
+        value = pair(level.start)
+        goal = pair(level.goal)
+        angleMode = !!level.angle
+        stuck = clockRunning = gateSound = entrySound = false
+        if (hero) fx('button')
+        const stepX = 1000 / (level.floor.length - 1)
+        platforms = level.floor.map((y, j) => {
+          const w = stepX - (i === 0 ? 0 : 78)
+          return [140 + j * stepX - w / 2, y, w]
+        })
+        runes = level.ops.map((op, j) => {
+          let x = centre(j + 1),
+            floor = level.floor[j + 1]
+          return { x, floor, op, used: !op, side: 1, dx: 0, lift: 0, hot: false, spawn: 0 }
+        })
+        hero = {
+          x: 140,
+          y: level.floor[0],
+          vx: 0,
+          vy: 0,
+          face: 1,
+          floor: 0,
+          scale: i === 0 ? 1.83 : 1.18,
+          run: 0,
+          stride: 0,
+          air: 0,
+          land: 0,
+          brake: 0,
+          lift: 0,
+          blink: 2.3,
+          lean: 0,
+          idle: 0,
+          trail: [],
+          trailTime: 0,
+        }
+        history = []
+        particles = []
+        keys = {}
+        cast = null
+        checkpoint = 0
+        turn = null
+        elapsed = jump = gateTime = notice = invuln = ending = rest = zoomBump = shock = 0
+        opening = initial = 1
+        coyote = 0.105
+        bossTimer = 12
+        won = paused = false
+        camX = cameraTarget()
+        camY = 360
+        zoom = 1
+        lastHint = ''
+        $('counter').textContent = pad(i + 1) + ' / ' + pad(levels.length)
+        $('title').textContent = level.name
+        $('veil').hidden = true
+        $('veil').className = ''
+        $('live').textContent = level.name + '. ' + level.hint
+        document.body.classList.remove('playing', 'solving')
+        updateHint()
+      }
+      function burst(x, y, col, n = 11) {
+        for (let j = 0; j < n; j++) {
+          const a = (j * TAU) / n + Math.random() * 0.25,
+            v = 80 + Math.random() * 220
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            t: 0.16 + Math.random() * 0.17,
+            col,
+          })
+        }
+      }
+      function apply() {
+        const r = nearest()
+        if (ready()) {
+          say('The door is open.')
+          return
+        }
+        if (!r) {
+          say('Move closer to a symbol to combine it.', 1.2)
+          fx('no')
+          return
+        }
+        const op = r.op,
+          next = calculate(value, op)
+        if (!canUse(op) || !next) {
+          say(mistake(op))
+          fx('no')
+          return
+        }
+        const before = heldText(),
+          nextAngle = angleMode && !projects(op)
+        const after = fmt(next, nextAngle)
+        if (attempt) attempt.moves++
+        history.push({ value, op, asAngle: angleMode, used: runes.map((q) => q.used) })
+        const original = value.slice()
+        const from = heldPosition()
+        const sign = op.startsWith('−') ? -1 : 1
+        cast = {
+          t: 0,
+          r,
+          op,
+          before,
+          after,
+          from,
+          source: termPosition(r),
+          x: hero.x,
+          y: hero.y,
+          original,
+          next,
+          asAngle: angleMode,
+          nextAngle,
+          side: hero.x <= 640 ? 1 : -1,
+          sign,
+          hold: 0,
+          twist: op === '×i' || isAngleOp(op) || projects(op),
+          detail: isPrefix(op) || op === 'x²' || op === '×i' || isAngleOp(op),
+        }
+        // The symbol is already in the player's hand logically. Its trajectory
+        // plays independently so a running jump never waits on the animation.
+        if (isPlane()) {
+          const start = angleMode ? original[0] : Math.atan2(original[1], original[0])
+          const delta =
+            op === '×i' || (op === '√x' && original[0] < 0) ? PI / 2 : isAngleOp(op) ? next[0] - start : 0
+          turn = {
+            t: 0,
+            op,
+            from: op === '√x' ? 0 : start,
+            delta,
+            original,
+            next,
+            right: cast.side === 1,
+            asAngle: angleMode,
+          }
+        } else turn = null
+        value = next
+        angleMode = nextAngle
+        if (level.timed) {
+          for (const q of runes) {
+            if (q.used && q.op) q.spawn = 1
+            q.used = !q.op || ready()
+          }
+        }
+        r.used = true
+        notice = 0
+        rest = 0
+        hero.idle = 0
+        stuck = !ready() && !findRoute()
+        if (ready()) gateTime = 0
+        fx('lift', op)
+        $('live').textContent =
+          expression(before, op).replace(/\^\{(.+)\}/g, ' to the power $1') +
+          (before.includes('…') || after.includes('…') ? ' ≈ ' : ' = ') +
+          after +
+          (ready() ? '. Door open.' : '')
+      }
+      function undo() {
+        const state = history.pop()
+        if (!state) {
+          say('Nothing to undo yet.', 1)
+          fx('no')
+          return
+        }
+        if (attempt) attempt.undos++
+        const current = heldText()
+        value = state.value
+        angleMode = state.asAngle
+        turn = cast = null
+        gateTime = 0
+        runes.forEach((r, i) => {
+          if (r.used && !state.used[i]) r.spawn = 1
+          r.used = state.used[i]
+        })
+        stuck = !findRoute()
+        fx('undo')
+        say(current + '  →  ' + heldText(), 1)
+      }
+      function danger() {
+        return (level.sparks || []).map((k, j) => {
+          const [x, y] = platforms[k]
+          return [
+            x - 39 + Math.sin(elapsed * 2 + j) * 12,
+            Math.min(y, platforms[k - 1][1]) - 6 + Math.sin(elapsed * 3 + j) * 32,
+          ]
+        })
+      }
+      function fall() {
+        if (attempt) attempt.falls++
+        burst(hero.x, Math.min(hero.y - 25, 637), amber)
+        fx('fall')
+        Object.assign(hero, {
+          x: centre(checkpoint),
+          y: platforms[checkpoint][1],
+          vx: 0,
+          vy: 0,
+          floor: checkpoint,
+          air: 0,
+          land: 1,
+          trail: [],
+          run: 0,
+        })
+        invuln = 1.3
+        coyote = 0.12
+        shock = 1
+        cast = null
+      }
+      function win() {
+        report('cleared')
+        won = true
+        keys = {}
+        ending = 0
+        cleared.add(level.id)
+        findNext()
+        try {
+          localStorage.axiomClears = JSON.stringify([...cleared])
+        } catch {}
+        fx(level.finale ? 'final' : 'finish')
+      }
+      function move(dt, dir) {
+        const p = hero
+        const prevSpeed = p.vx
+        p.vx = follow(p.vx, dir * 350, 30, dt)
+        if (Math.abs(p.vx) < 0.05) p.vx = 0
+        if (dir && dir !== p.face) {
+          p.face = dir
+          p.brake = clamp(Math.abs(prevSpeed) / 360)
+        }
+        if (!dir && Math.abs(prevSpeed) > 290 && Math.abs(p.vx) <= 290) p.brake = 1
+        if (p.floor >= 0) coyote = 0.105
+        else coyote -= dt
+        if (jump > 0 && coyote > 0) {
+          p.vy = -690
+          p.floor = -1
+          coyote = jump = 0
+          p.land = 0
+          p.trail = []
+          fx('leap')
+        }
+        jump -= dt
+        p.x = clamp(p.x + p.vx * dt, 65, 1215)
+        if (p.x === 65 || p.x === 1215) p.vx = 0
+        const old = p.y
+        p.vy += 1620 * dt
+        p.y += p.vy * dt
+        p.floor = -1
+        for (const [k, [x, y, w]] of platforms.entries()) {
+          if (p.vy >= 0 && old <= y && p.y >= y && p.x >= x - 8 && p.x <= x + w + 8) {
+            if (p.vy > 120) {
+              p.land = clamp(p.vy / 700)
+              fx('land')
+              for (let side of [-1, 1])
+                for (let j = 0; j < 3; j++)
+                  particles.push({
+                    x: p.x + 14 * side,
+                    y: y - 2,
+                    vx: side * (100 + j * 60),
+                    vy: -14 - j * 26,
+                    t: 0.09 + j * 0.03,
+                    col: '#929292',
+                  })
+            }
+            p.y = y
+            p.vy = 0
+            p.floor = k
+            checkpoint = k
+            break
+          }
+        }
+        if (p.y > 720) fall()
+        for (const [x, y] of danger()) {
+          if (invuln <= 0 && Math.abs(p.x - x) < 26 && p.y > y - 13 && p.y < y + 80) fall()
+        }
+      }
+      function tick(dt) {
+        if (won) {
+          ending += dt
+          hero.x = follow(hero.x, 1140, 12, dt)
+          hero.stride = (hero.stride + dt * 1.3) % 1
+          gateTime += dt
+          if (cast) {
+            cast.t += dt
+            if (cast.t > 1.22) cast = null
+          }
+          if (level.finale && ending - dt < 2.48 && ending >= 2.48) fx('snap')
+          if (ending > (level.finale ? 3.08 : 0.95)) finished()
+          return
+        }
+        const p = hero,
+          dir = Number(!!(keys.d || keys.arrowright)) - Number(!!(keys.a || keys.arrowleft))
+        elapsed += dt
+        notice -= dt
+        invuln -= dt
+        shock = Math.max(0, shock - dt * 4)
+        initial = 1 - step(0.06, 1.45, elapsed)
+        opening = Math.max(0, opening - dt * (dir || jump > 0 ? 9 : 1.05))
+        move(dt, dir)
+        rest = dir || jump > 0 || p.floor < 0 ? 0 : rest + dt
+        if (!entrySound && opening < 0.43) {
+          entrySound = true
+          if (index) fx('tap-in')
+        }
+        if (level.timed && !ready() && clockRunning) {
+          const previous = Math.ceil(bossTimer)
+          bossTimer -= dt
+          if (previous !== Math.ceil(bossTimer) && bossTimer < 4) fx('arc')
+          if (bossTimer <= 0) {
+            bossTimer = 12
+            if (value[0] < 64) {
+              value = [value[0] * 2, 0]
+              history = []
+              cast = null
+              zoomBump = 1
+              shock = 0.55
+              say('× 2   →   ' + heldText())
+              fx('double')
+            }
+          }
+        }
+        for (const q of particles) {
+          q.x += q.vx * dt
+          q.y += q.vy * dt
+          q.vy += 140 * dt
+          q.t -= dt
+        }
+        particles = particles.filter((q) => q.t > 0)
+        animate(dt)
+        if (ready() && nearExit()) win()
+      }
+      // Camera tracking only crops the stage when a small screen needs it.
+      function cameraTarget() {
+        const half = W / (2 * S)
+        if (half >= 640) return 640
+        return clamp(hero.x + hero.face * 70, half, 1280 - half)
+      }
+      function animate(dt) {
+        const p = hero,
+          r = nearest(),
+          speed = Math.abs(p.vx)
+        const moving = speed > 24 || p.floor < 0
+        p.run = follow(p.run, clamp(speed / 335), moving ? 18 : 13, dt)
+        p.air = follow(p.air, p.floor < 0 ? 1 : 0, p.floor < 0 ? 22 : 35, dt)
+        const strideBefore = p.stride
+        p.stride = (p.stride + (speed * dt) / (p.scale * 118)) % 1
+        if (
+          p.floor >= 0 &&
+          speed > 145 &&
+          (p.stride < strideBefore || (p.stride >= 0.5 && strideBefore < 0.5))
+        )
+          fx('step')
+        p.brake = Math.max(0, p.brake - 3.4 * dt)
+        p.land = Math.max(0, p.land - dt * 4.8)
+        p.blink -= dt
+        if (p.blink < -0.145) p.blink = 2.8 + 1.4 * Math.random()
+        p.idle = moving || cast || r || ready() ? 0 : p.idle + dt
+        p.trailTime -= dt
+        if (p.trailTime <= 0) {
+          p.trailTime = 0.023
+          p.trail.unshift([p.x, p.y])
+          p.trail.length = Math.min(6, p.trail.length)
+        }
+        const facingEdge = p.x < 170 && p.face === -1
+        p.lift = follow(
+          p.lift,
+          moving || r || facingEdge || p.x > 915 || ready() || heldText().length > 2 ? 1 : 0,
+          14,
+          dt,
+        )
+        for (const q of runes) {
+          q.spawn = Math.max(0, q.spawn - dt * 3)
+          if (r === q && !q.hot) {
+            q.side = q.x >= p.x ? 1 : -1
+            if (!cast && !ready()) fx('touch')
+          }
+          q.hot = r === q
+          if (q.hot && (p.x - q.x) * q.side > 33) q.side = -q.side
+          if (q.hot && rest > 0.11 && !cast) p.face = q.side
+          const gap = p.scale * ((level.ops.length > 3 ? 68 : 76) + p.run * 15)
+          const target = p.x + q.side * gap
+          q.dx = follow(q.dx, q.hot ? target - q.x : 0, 21, dt)
+          q.lift = follow(q.lift, q.hot ? 1 : 0, 19, dt)
+        }
+        if (cast) {
+          const t = cast.t
+          const hold = Math.min(
+            1.1,
+            0.23 + 0.078 * (cast.before.length + cast.after.length) + 0.29 * Number(cast.detail),
+          )
+          const freeze = t > 0.395 && t < 0.437 && !moving && !reduced.matches
+          const speedFactor = freeze ? 0.52 : !moving && t > 0.49 && t < 0.72 ? 0.23 / (0.23 + hold) : 1
+          cast.t += dt * speedFactor
+          const crossed = (mark) => t < mark && cast.t >= mark
+          if (crossed(0.296)) fx('latch')
+          if (crossed(0.395)) {
+            fx('snap', cast.op)
+            zoomBump = 1
+            if (!reduced.matches) shock = Math.max(shock, 0.34)
+          }
+          if (crossed(0.965)) fx('catch')
+          if (cast.t > 1.22) cast = null
+        }
+        if (turn) turn.t = cast ? cast.t : turn.t + dt
+        if (ready()) {
+          gateTime = cast ? cast.t : gateTime + dt
+          if (!gateSound && gateTime > 0.69) {
+            fx('gate')
+            gateSound = true
+          }
+        } else gateSound = false
+        zoomBump = Math.max(0, zoomBump - dt * 4)
+        const acting = cast ? windowed(cast.t, 0, 0.32, 0.78, 1.1) : 0
+        const close =
+          1 + acting * (index === 0 ? 0.11 : 0.13) * (1 - p.air) + 0.012 * zoomBump + 0.021 * initial
+        zoom = follow(zoom, reduced.matches ? 1 : close, 14, dt)
+        const half = W / (S * zoom * 2)
+        let focus = cameraTarget()
+        if (half < 640) {
+          const desired = clamp(p.x, half, 1280 - half)
+          focus = lerp(focus, desired, acting)
+        }
+        camX = follow(camX, focus, 11, dt)
+        camY = follow(camY, 360 - acting * 36, 12, dt)
+      }
+      // Coordinates are in character space. A gesture is blended into locomotion
+      // before solving the joints, keeping hands and feet on their targets.
+      function idleBeat() {
+        const t = hero.idle % 8
+        return {
+          drop: step(0, 0.92, opening),
+          impact: windowed(opening, 0.22, 0.46, 0.46, 0.58),
+          think: windowed(t, 2.1, 2.75, 4.04, 4.53),
+          flip: windowed(t, 5.85, 6.12, 6.39, 6.85),
+          toss: Math.sin(clamp((t - 6) / 0.76) * PI),
+          catch: Math.sin(clamp((t - 6.7) / 0.38) * PI),
+          look: windowed(t, 3.02, 3.28, 3.89, 4.19),
+        }
+      }
+      function gesture() {
+        const t = cast ? cast.t : 10
+        return {
+          coil: windowed(t, 0, 0.115, 0.115, 0.235),
+          pitch: windowed(t, 0.105, 0.26, 0.32, 0.51),
+          watch: windowed(t, 0.16, 0.32, 0.78, 0.95),
+          catch: windowed(t, 0.8, 0.99, 0.99, 1.21),
+          receive: windowed(t, 0.58, 0.84, 0.99, 1.16),
+        }
+      }
+      function palm() {
+        const b = idleBeat()
+        return [
+          51 + 6 * b.think - 6 * b.flip + 4 * b.impact,
+          -77 +
+            Math.sin(elapsed * 2.4) * 1.4 -
+            3 * b.think -
+            16 * b.flip +
+            12 * b.catch +
+            16 * b.impact -
+            8 * b.drop,
+        ]
+      }
+      function heldPosition() {
+        const p = hero,
+          n = p.scale,
+          b = idleBeat(),
+          hand = palm()
+        const size = Math.min(n * 83, (n * lerp(74, 155, p.lift)) / width(heldText(), 1))
+        const angle = step(0, 1, p.lift)
+        const w = width(heldText(), size) / n
+        const bearing = heldText() === '1' ? -1 : w * 0.5 - 16
+        const x = lerp(hand[0] + bearing + 3 * b.think + 6 * gesture().catch, 0, step(0.17, 1, p.lift))
+        let y =
+          lerp(hand[1] - 34 - b.toss * 48 + 13 * gesture().catch, -184, step(0, 0.8, p.lift)) -
+          Math.sin(angle * PI) * 11
+        y -= 67 * (1 - clamp((1 - opening) / 0.47) ** 2)
+        y -= 7 * Math.sin(PI * clamp((0.42 - opening) / 0.28))
+        return { x: p.x + x * n * p.face, y: p.y + n * y, size: size * (1 - 0.38 * angle) }
+      }
+      function termPosition(r) {
+        const n = hero.scale
+        const base = n * (level.ops.length > 3 ? 71 : 83)
+        const size =
+          Math.min(base, (level.ops.length > 3 ? 150 : 177) / Math.max(0.1, width(r.op, 1))) *
+          (1 - 0.23 * r.lift)
+        const drift = Math.sin(elapsed * 1.9 + r.x * 0.08) * 2.5
+        let y = r.floor - 111 * n + drift
+        if (r.hot) y = lerp(y, r.floor - 106 * n, r.lift)
+        const entry = clamp(1 - r.spawn)
+        return {
+          x: r.x + r.dx,
+          y: y + 18 * (1 - ease(entry)),
+          size: size * ease(entry),
+          spacing: index === 0 ? 52 * (1 - r.lift) : 0,
+        }
+      }
+      function limb(root, tip, length, bend, weight, soft = 0.17) {
+        const x = tip[0] - root[0],
+          y = tip[1] - root[1],
+          dist = Math.max(1, Math.hypot(x, y))
+        const h = Math.sqrt(Math.max(0, length * length - (dist * dist) / 4)) * bend
+        const joint = add(mix(root, tip, 0.5), (h * y) / dist, (-h * x) / dist)
+        c.beginPath()
+        c.moveTo(...root)
+        c.lineTo(...mix(joint, root, soft))
+        c.quadraticCurveTo(...joint, ...mix(joint, tip, soft))
+        c.lineTo(...tip)
+        c.lineWidth = weight
+        c.strokeStyle = amber
+        c.lineJoin = c.lineCap = 'round'
+        c.stroke()
+      }
+      // The stance foot travels backwards at ground speed. The heel then folds up,
+      // threads underneath the torso and reaches forward for the next footfall.
+      function runFoot(f) {
+        if (f < 0.32) return [20 - 118 * f, -4]
+        if (f < 0.52) return mix([-17.76, -4], [-37, -32], smooth((f - 0.32) / 0.2))
+        if (f < 0.76) return mix([-37, -32], [-2, -32], smooth((f - 0.52) / 0.24))
+        if (f < 0.93) return mix([-2, -32], [25, -10], smooth((f - 0.76) / 0.17))
+        return mix([25, -10], [20, -4], step(0.93, 1, f))
+      }
+      function pose() {
+        const p = hero,
+          b = idleBeat(),
+          g = gesture()
+        const f = p.stride,
+          run = p.run * (1 - p.air),
+          air = p.air,
+          falling = step(-360, 460, p.vy)
+        const rest = 1 - Math.max(run, air)
+        const breathe = Math.sin(2.4 * elapsed) * 1.05 * rest
+        const landing = Math.sin(PI * Math.pow(1 - p.land, 0.64)) * (1 - air)
+        const skid = Math.sin(PI * p.brake)
+        const squat =
+          landing * 16 + rest * (g.coil * 17 + g.catch * 12 + b.catch * 8 + b.impact * 11) + skid * 5
+        const twist =
+          rest * (g.pitch * 14 - g.coil * 16 + g.catch * 7 + b.impact * 5 - 6 * g.watch - 4 * b.drop)
+        const rise = rest * g.pitch * 11
+        const hip = [
+          -3 * rest + run * 1.4 + air * 2 - skid * 5,
+          -65 + breathe * 0.68 + run * (6 + 4 * Math.cos((f - 0.16) * TAU * 2)) + squat + air * 4 - rise,
+        ]
+        const shoulder = add(
+          hip,
+          5 + run * 11 + air * (9 - 8 * falling) + 5 * b.think + twist - skid * 13 + landing * 11,
+          -33 + 3 * run + squat * 0.48 + 3 * b.think,
+        )
+        const head = add(
+          shoulder,
+          4 + run * 5 + air * 4 - 6 * g.watch + 2 * b.think,
+          -29 + run * 6 + landing * 5 + 3 * b.think,
+        )
+        let arms = [add(hip, -5, -8), palm()]
+        let feet = [
+          [-21, -4],
+          [17, -4],
+        ]
+        const t = elapsed * 0.8
+        arms[0] = mix(arms[0], add(head, 11, 19), b.think)
+        arms[0] = mix(arms[0], add(shoulder, -27, 32 + 4 * Math.sin(t)), b.flip)
+        arms[0] = mix(arms[0], add(shoulder, -37, 31), b.impact)
+        arms[1] = mix(arms[1], add(shoulder, 43, -9), g.watch)
+        arms[0] = mix(arms[0], add(shoulder, -28, 43), g.watch)
+        arms[1] = mix(arms[1], add(shoulder, 35, 40), g.coil)
+        arms[1] = mix(arms[1], add(shoulder, 35, -40), g.pitch)
+        arms[0] = mix(arms[0], add(shoulder, -40, 17), Math.max(g.coil, g.pitch))
+        arms[0] = mix(arms[0], add(shoulder, -40, -27), g.receive * p.lift)
+        arms[1] = mix(arms[1], add(shoulder, 41, -25), g.receive)
+        arms[1] = mix(arms[1], add(palm(), 6, 13), g.catch * (1 - p.lift))
+        arms[0] = mix(arms[0], add(shoulder, -43, 24), g.catch * (1 - p.lift))
+        if (cast && cast.twist) {
+          const sweep = step(0.18, 0.73, cast.t)
+          const angle = PI * (0.85 - sweep * 1.19)
+          const wave = windowed(cast.t, 0.13, 0.31, 0.67, 0.83) * rest
+          arms[1] = mix(arms[1], add(shoulder, 47 * Math.cos(angle), -45 * Math.sin(angle)), wave)
+          arms[0] = mix(arms[0], add(shoulder, -47 + 9 * sweep, -11 + 46 * sweep), wave)
+        }
+        if (cast && cast.op === 'x²') {
+          arms[0] = mix(arms[0], add(shoulder, -39, -35), g.watch * rest)
+          arms[1] = mix(arms[1], add(shoulder, 39, -35), g.watch * rest)
+        }
+        if (cast && cast.op === '√x') arms[1] = mix(arms[1], add(shoulder, 42, -35), g.watch * rest)
+        for (let k = 0; k < 2; k++) {
+          const s = k ? 1 : -1
+          const cycle = (f + k * 0.5) % 1
+          const swing = Math.cos(TAU * (cycle + 0.08))
+          let foot = runFoot(cycle)
+          feet[k][0] += s * (g.coil * 4 + g.catch * 3 + landing * 6 + skid * 5)
+          feet[k] = mix(feet[k], foot, run)
+          arms[k] = mix(arms[k], add(shoulder, 6 - swing * 35, 39 - 27 * swing * swing + 15 * swing), run)
+          const jumpFoot = k ? mix([27, -34], [23, -5], falling) : mix([-32, -14], [-19, -27], falling)
+          const jumpHand = k ? mix([39, -25], [44, 12], falling) : mix([-40, 22], [-39, -18], falling)
+          feet[k] = mix(feet[k], jumpFoot, air)
+          arms[k] = mix(arms[k], add(shoulder, ...jumpHand), air)
+        }
+        const look = clamp((g.watch + b.toss * 0.84 + b.drop) * rest + air * 0.28)
+        return {
+          hip,
+          shoulder,
+          head,
+          feet,
+          arms,
+          look,
+          landing,
+          tilt:
+            0.08 +
+            run * 0.24 +
+            0.23 * b.think -
+            g.watch * 0.37 -
+            b.drop * 0.31 +
+            landing * 0.25 -
+            0.28 * b.look -
+            0.24 * skid +
+            0.07 * Math.sin(elapsed * 2.4),
+        }
+      }
+      function stick() {
+        const p = hero,
+          n = p.scale
+        const { hip, shoulder, head, feet, arms, look, landing, tilt } = pose()
+        c.save()
+        c.translate(p.x, p.y)
+        c.scale(n * p.face, n)
+        if (invuln > 0) c.globalAlpha *= 0.7 + 0.28 * Math.cos(elapsed * 28)
+        for (const foot of feet)
+          limb(hip, foot, 32, 0.6 + 0.4 * Math.max(p.run, p.air, landing, cast ? 0.7 : 0), 8.35, 0.27)
+        c.beginPath()
+        c.moveTo(...hip)
+        c.quadraticCurveTo(hip[0] - 1, hip[1] - 21, ...shoulder)
+        c.lineTo(...mix(shoulder, head, 0.5))
+        c.lineWidth = 9.4
+        c.strokeStyle = amber
+        c.lineCap = 'round'
+        c.stroke()
+        limb(shoulder, arms[0], 26, -1, 8.05, 0.38)
+        limb(shoulder, arms[1], 28, -1, 8.05, 0.34)
+        c.translate(...head)
+        c.rotate(tilt)
+        c.scale(1 + landing * 0.07, 1 - landing * 0.06)
+        oval(0, 0, 21.6, 22.4, amber)
+        const blink = 1 - windowed(-p.blink, 0, 0.056, 0.084, 0.144)
+        for (let i = 0; i < 2; i++) {
+          const eyeX = 5 + i * 9 - look * 3 + 1.8 * idleBeat().look
+          oval(eyeX, -2 - 6 * look, 2.15, 0.62 + 3.38 * blink, '#080705')
+        }
+        c.restore()
+      }
+      function backdrop() {
+        c.setTransform(dpr, 0, 0, dpr, 0, 0)
+        const base = offsetY + level.floor[0] * S * zoom
+        const g = c.createLinearGradient(0, Math.min(base - 0.028 * H, H - 1), 0, H)
+        g.addColorStop(0, '#000')
+        g.addColorStop(0.5, '#0b0b0b')
+        g.addColorStop(1, '#191919')
+        c.fillStyle = g
+        c.fillRect(0, 0, W, H)
+      }
+      function stageLines() {
+        if (index === 0) return
+        // Draw new spans as expanding sections of an axis.
+        const reveal = 1 - opening ** 4
+        platforms.forEach(([x, y, w], k) => {
+          const mid = x + w / 2,
+            h = w * 0.5 * reveal
+          line(
+            [
+              [mid - h, y],
+              [mid + h, y],
+            ],
+            white,
+            3,
+          )
+          for (let j = -4; j <= 4; j++) {
+            const u = mid + (j * w) / 8
+            if (Math.abs(u - mid) > h + 0.1) continue
+            const l = j % 4 === 0 ? 10 : 5
+            line(
+              [
+                [u, y],
+                [u, y + l],
+              ],
+              j % 4 === 0 ? '#f3f3f3' : '#868686',
+              j % 4 === 0 ? 2 : 1.3,
+            )
+          }
+        })
+        for (const [x, y] of danger()) {
+          const a = elapsed * 2.8
+          math('×', x, y, 52, red, a)
+          for (let k = 0; k < 2; k++) arc(x, y, 23, red, 1.25, a + k * PI, a + k * PI + 0.87)
+        }
+      }
+      // A cast opens up a second bit of stage. The worked equation stays
+      // beside the figure while the geometry draws itself on the other side.
+      function composition() {
+        const half = W / (2 * S * zoom)
+        // Keep the same layout as the camera pushes in. In portrait, reserve
+        // separate space for the equation, diagram and the player's hands.
+        const wide = W / S >= 1000
+        const tall = !wide
+        const side = cast?.side ?? 1
+        const off = wide ? 0.514 : 0
+        const top = camY - H / (2 * S * zoom)
+        const bottom = (cast?.r.floor ?? 475) - hero.scale * 155 - 11
+        const eqY = tall
+          ? top + clamp((bottom - top) * 0.25, 83, Math.max(126, (-110 - top) * 0.8))
+          : Math.max(top + 86, Math.min(142, (cast?.y ?? 500) - 265))
+        const panelTop = eqY + 77
+        return {
+          half,
+          tall,
+          wide,
+          side,
+          panelX: camX + half * off * side,
+          panelY: tall ? (panelTop + bottom) * 0.5 : 277,
+          panelScale: wide ? Math.min(1.25, half * 0.00214) : clamp((bottom - panelTop) / 285, 0.48, 1.29),
+          eqX: wide ? camX - side * half * 0.43 : camX,
+          eqY,
+          span: wide ? half * 0.95 : Math.min(half * 2 - 54, 820),
+        }
+      }
+      function dot(x, y, r = 6, col = amber) {
+        oval(x, y, r, r, col)
+        oval(x - r * 0.22, y - r * 0.28, r * 0.25, r * 0.22, '#ffffffad')
+      }
+      function dashed(a, b, color = '#acacac', w = 1.35) {
+        c.save()
+        c.setLineDash([5, 5])
+        line([a, b], color, w)
+        c.restore()
+      }
+      function trace(pts, p, col = white, w = 2) {
+        const end = clamp(p) * (pts.length - 1)
+        const i = Math.floor(end)
+        const path = pts.slice(0, i + 1)
+        if (i + 1 < pts.length) path.push(mix(pts[i], pts[i + 1], end - i))
+        if (path.length > 1) line(path, col, w, true)
+        return path.at(-1)
+      }
+      function point(r, a) {
+        return [Math.cos(a) * r, -Math.sin(a) * r]
+      }
+      function pulseAt(x, y, r, p, col = amber) {
+        if (p <= 0 || p >= 1) return
+        faded((1 - p) ** 1.45, () => arc(x, y, r * (0.22 + 0.78 * ease(p)), col, Math.max(0.5, 3 * (1 - p))))
+      }
+      function drawLineModel(a, b, p) {
+        const low = Math.floor(Math.min(a, b, 0)),
+          high = Math.ceil(Math.max(a, b, 1))
+        const dx = Math.min(68, 340 / (high - low))
+        const x = (k) => (k - (low + high) / 2) * dx
+        const left = x(low) - 28,
+          right = x(high) + 28
+        line(
+          [
+            [left, 18],
+            [right, 18],
+          ],
+          white,
+          1.65,
+        )
+        line(
+          [
+            [right - 8, 14],
+            [right, 18],
+            [right - 8, 22],
+          ],
+          white,
+          1.65,
+        )
+        line(
+          [
+            [left + 8, 14],
+            [left, 18],
+            [left + 8, 22],
+          ],
+          white,
+          1.65,
+        )
+        const interval = Math.max(1, Math.ceil((high - low) / 18))
+        for (let k = low; k <= high; k++) {
+          const major = k === a || k === b || k === 0
+          if (!major && k % interval) continue
+          line(
+            [
+              [x(k), major ? 7 : 11],
+              [x(k), major ? 29 : 25],
+            ],
+            major ? white : '#858585',
+            major ? 2.5 : 1.35,
+          )
+          if (major || dx > 30)
+            math(scalarText(k), x(k), 51, major ? 21 : 15, k === b ? amber : major ? white : '#aaa')
+        }
+        if (!Number.isInteger(a) || !Number.isInteger(b)) {
+          for (let k = low + 0.5; k < high; k++) {
+            line(
+              [
+                [x(k), 13],
+                [x(k), 23],
+              ],
+              '#888',
+              1.2,
+            )
+            if (closeTo(k, b)) math(scalarText(k), x(k), 48, 18, amber)
+          }
+        }
+        const hops = Math.max(1, Math.min(12, Math.ceil(Math.abs(b - a))))
+        const path = []
+        for (let j = 0; j <= hops * 18; j++) {
+          const f = j / (hops * 18)
+          path.push([lerp(x(a), x(b), f), 18 - 34 * Math.sin(PI * ((j % 18) / 18))])
+        }
+        const at = trace(path, p, amber, 2.1)
+        oval(x(a), 18, 4, 4, white)
+        dot(...at, 7)
+        pulseAt(x(b), 18, 37, step(0.89, 1, p))
+      }
+      function drawFractions(a, b, p) {
+        if (a < 0 || b < 0 || b > 8 || !closeTo(2 * b, Math.round(2 * b))) {
+          drawLineModel(a, b, p)
+          return
+        }
+        const count = Math.max(1, Math.ceil(b)),
+          r = Math.min(46, 158 / count)
+        const gap = 2 * r + 13
+        for (let i = 0; i < count; i++) {
+          const target = (i - (count - 1) / 2) * gap
+          const f = step((i * 0.45) / count, 0.58 + (i * 0.4) / count, p)
+          const x = target * ease(f),
+            y = -11 - Math.sin(f * PI) * 19
+          const part = clamp(b - i)
+          c.save()
+          c.translate(x, y)
+          c.rotate((1 - f) * PI * 0.38)
+          arc(0, 0, r, white, 1.9)
+          c.fillStyle = '#ff981f49'
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.arc(0, 0, r - 3, -PI / 2, -PI / 2 + TAU * part * f)
+          c.closePath()
+          c.fill()
+          arc(0, 0, r - 2, amber, 3, -PI / 2, -PI / 2 + TAU * part * f)
+          line(
+            [
+              [0, -r],
+              [0, r],
+            ],
+            white,
+            1.3,
+          )
+          c.restore()
+        }
+        faded(step(0.6, 0.92, p), () => {
+          const halves = 2 * b
+          const parts = Number.isInteger(b) ? halves + '/2' : Math.floor(b) + '+1/2'
+          math(parts + '=' + scalarText(b), 0, 68, 27)
+        })
+      }
+      function drawArray(a, b, p) {
+        const op = cast.op
+        const root = op === '√x',
+          squared = op === 'x²'
+        const rows = squared ? a : root ? b : op[0] === '×' ? Number(op.slice(1)) : 1
+        const cols = squared ? a : root ? b : a
+        if (
+          !Number.isInteger(rows) ||
+          !Number.isInteger(cols) ||
+          rows < 1 ||
+          cols < 1 ||
+          rows > 10 ||
+          cols > 14
+        ) {
+          drawLineModel(a, b, p)
+          return
+        }
+        const d = Math.min(43, 272 / cols, 181 / rows)
+        const w = d * cols,
+          h = d * rows
+        const reveal = root ? 1 : p
+        for (let j = 0; j < rows; j++) {
+          const stagger = j / (rows + 0.1)
+          const f = step(stagger * 0.49, 0.56 + stagger * 0.44, reveal)
+          for (let k = 0; k < cols; k++) {
+            const x = (k - (cols - 1) / 2) * d
+            const y = lerp(0, (j - (rows - 1) / 2) * d, f)
+            const contract = root ? step(0.3, 0.95, p) : 0
+            const r = Math.min(6, d * 0.17) * (1 + 0.2 * Math.sin(f * PI))
+            faded(j === 0 ? 1 : f * (1 - 0.84 * contract), () =>
+              dot(x, y + (root && j === 0 ? -13 * contract : 0), r, j === 0 ? amber : white),
+            )
+          }
+        }
+        const box = [
+          [-w / 2, -h / 2],
+          [w / 2, -h / 2],
+          [w / 2, h / 2],
+          [-w / 2, h / 2],
+          [-w / 2, -h / 2],
+        ]
+        trace(box, root ? 1 : p, '#ffffff9c', 1.5)
+        faded(step(0.42, 0.77, p), () => {
+          math(String(cols), 0, -h / 2 - 23, 23, amber)
+          if (!root) math(String(rows), -w / 2 - 22, 0, 23)
+          else
+            line(
+              [
+                [-w / 2, -h / 2],
+                [w / 2, -h / 2],
+              ],
+              amber,
+              3,
+            )
+        })
+      }
+      function drawDiagonal(p) {
+        const a = [-77, 70],
+          b = [77, 70],
+          d = [77, -84],
+          e = [-77, -84]
+        trace([a, b, d, e, a], step(0, 0.61, p), '#e9e9e9', 1.8)
+        math('1', 0, 91, 22)
+        math('1', 100, -7, 22)
+        line(
+          [
+            [62, 70],
+            [62, 55],
+            [77, 55],
+          ],
+          '#bcbcbc',
+          1.4,
+        )
+        const f = step(0.3, 0.99, p)
+        const at = mix(a, d, f)
+        line([a, at], amber, 3)
+        dot(...at, 5)
+        faded(step(0.57, 0.9, p), () => math('√2', -17, -25, 30, amber, -PI * 0.25))
+      }
+      function drawPowers(a, b, p) {
+        const n = cast.op === 'log₂' ? Math.log2(a) : Math.log2(b)
+        if (!Number.isInteger(n) || n < 1 || n > 9) {
+          drawLineModel(a, b, p)
+          return
+        }
+        const unit = Math.min(63, 345 / n),
+          x = (i) => (i - n * 0.5) * unit
+        const y = (i) => 69 - (145 * (2 ** i - 1)) / (2 ** n - 1)
+        line(
+          [
+            [x(0) - 17, 85],
+            [x(n) + 21, 85],
+          ],
+          '#999',
+          1.5,
+        )
+        const pts = []
+        for (let i = 0; i <= 90; i++) {
+          const v = (n * i) / 90
+          pts.push([x(v), y(v)])
+        }
+        const at = trace(pts, p, amber, 2.5)
+        for (let i = 0; i <= n; i++) {
+          const f = step(i / n - 0.09, i / n, p)
+          if (f <= 0) continue
+          faded(f, () => {
+            dashed([x(i), y(i)], [x(i), 85], '#555')
+            dot(x(i), y(i), 4, white)
+            math(String(2 ** i), x(i), y(i) - 20, n >= 7 ? 15 : 19)
+            math(String(i), x(i), 105, 17, amber)
+          })
+        }
+        dot(...at, 6)
+      }
+      function lessonDiagram(amt) {
+        if (!cast || amt <= 0.002 || isPlane() || level.timed) return
+        const box = composition()
+        const t = cast.t
+        const op = cast.op
+        let a = cast.original[0],
+          b = cast.next[0]
+        const p = step(0.17, 0.723, t)
+        c.save()
+        c.translate(box.panelX, box.panelY)
+        const s = box.panelScale * (0.88 + 0.12 * ease(amt))
+        c.scale(s, s)
+        faded(amt, () => {
+          if (level.scene === 'diagonal' && op === '√x' && closeTo(a, 2)) drawDiagonal(p)
+          else if (level.scene === 'log') drawPowers(a, b, p)
+          else if ((level.scene === 'fraction' || op[0] === '÷') && b <= 7) drawFractions(a, b, p)
+          else if ((op === 'x²' || op === '√x' || op[0] === '×') && a > 0) drawArray(a, b, p)
+          else drawLineModel(a, b, p)
+        })
+        c.restore()
+      }
+      function planeGrid(r, half, labels, polar) {
+        for (let j = -4; j <= 4; j++) {
+          const k = (r * j) / 4
+          const color = j === 0 ? '#bdbdbd' : '#2a2a2a'
+          const weight = j === 0 ? 1.55 : 0.9
+          line(
+            [
+              [-half, k],
+              [half, k],
+            ],
+            color,
+            weight,
+          )
+          line(
+            [
+              [k, -r * 1.21],
+              [k, r * 1.21],
+            ],
+            color,
+            weight,
+          )
+        }
+        for (let s of [-1, 1]) {
+          for (let j = 1; j <= 4; j++) {
+            const n = (s * r * j) / 4
+            line(
+              [
+                [n, -4],
+                [n, 4],
+              ],
+              '#aaa',
+              1.4,
+            )
+            line(
+              [
+                [-4, n],
+                [4, n],
+              ],
+              '#aaa',
+              1.4,
+            )
+          }
+        }
+        arc(0, 0, r, '#efefef', 1.5)
+        if (polar) {
+          for (let i = 0; i < 24; i++) {
+            const a = (i * PI) / 12
+            line([point(r - 2, a), point(r + (i % 3 ? 2 : 6), a)], white, 1.15)
+          }
+        }
+        if (labels) {
+          for (const [x, y, v] of [
+            [0, -r - 23, labels[0]],
+            [r + 22, -15, labels[1]],
+            [-r - 24, -15, labels[2]],
+            [0, r + 24, labels[3]],
+          ])
+            math(v, x, y, v.includes('/') ? 18 : 20)
+        }
+      }
+      function drawWave(theta, p, focus, op) {
+        const radius = 79
+        c.translate(-104, 0)
+        planeGrid(radius, 94, null, true)
+        const pos = point(radius, theta)
+        const [x, y] = pos
+        const f = op === 'sin' || op === 'cos'
+        const x0 = 103,
+          run = 197
+        const margin = run / TAU
+        const sign = op === 'cos' ? Math.cos : Math.sin
+        line(
+          [
+            [x0 - 6, 0],
+            [x0 + run + 6, 0],
+          ],
+          '#ccc',
+          1.35,
+        )
+        line(
+          [
+            [x0, -96],
+            [x0, 96],
+          ],
+          '#666',
+          1.2,
+        )
+        for (let j = 1; j < 5; j++) {
+          const xx = x0 + (j * run) / 4
+          line(
+            [
+              [xx, -5],
+              [xx, 5],
+            ],
+            white,
+            1.2,
+          )
+        }
+        const a = ((theta % TAU) + TAU) % TAU
+        const trailEnd = x0 + margin * a
+        for (const isCos of [false, true]) {
+          const active = !f || (op === 'cos') === isCos
+          const fn = isCos ? Math.cos : Math.sin
+          const color = isCos ? amber : white
+          const curve = Array.from({ length: 121 }, (_, i) => [
+            x0 + (i * run) / 120,
+            -radius * fn((TAU * i) / 120),
+          ])
+          faded(active ? 0.32 : 0.13, () => trace(curve, 1, color, 1.3))
+          if (active) {
+            trace(curve, a / TAU, color, 2.5)
+            dot(trailEnd, -radius * fn(a), 4.4, color)
+          }
+        }
+        // A horizontal component rotates into the graph, the vertical one slides straight over.
+        if (op !== 'cos') {
+          dashed([x, y], [trailEnd, y], '#dadada')
+          line(
+            [
+              [0, 0],
+              [0, y],
+            ],
+            white,
+            3.3,
+          )
+        }
+        if (op !== 'sin') {
+          line(
+            [
+              [0, 0],
+              [x, 0],
+            ],
+            amber,
+            3.4,
+          )
+          dashed([x, y], [x, 0], amber)
+          dashed([x, 0], [x0, -x], '#ff981f92')
+          dashed([x0, -x], [trailEnd, -x], '#ff981f92')
+        }
+        line([[0, 0], pos], white, 1.8)
+        dot(x, y, 6)
+        if (f) {
+          const z = sign(theta)
+          pulseAt(trailEnd, -radius * z, 24, step(0.46, 0.96, p))
+        }
+        faded(0.8 + 0.2 * focus, () => {
+          math('cos', x0 + 42, -106, 19, op === 'sin' ? '#777' : amber)
+          math('sin', x0 + run - 42, -106, 19, op === 'cos' ? '#777' : white)
+          math(p > 0 && p < 1 && turn?.delta ? 'θ' : angleText(theta), 0, 113, 22)
+        })
+      }
+      function complexPlane() {
+        const box = composition(),
+          now = turn?.t ?? 0
+        const show = turn
+          ? windowed(now, 0.015, 0.26, 0.79, 1.16) * (1 - 0.91 * Math.max(hero.run, hero.air))
+          : 0
+        const p = turn ? step(0.18, 0.7, now) : 1
+        const active = turn && now < 1.17
+        const scene = level.scene
+        const wave = scene === 'wave' || (scene === 'euler' && (angleMode || turn?.op === 'e^{iθ}'))
+        const polar = level.angle
+        const idleY = box.tall ? 78 : 148
+        const focusX = active ? box.panelX : camX
+        const scale = lerp(wave ? 0.72 : 0.685, box.panelScale * (wave ? 0.91 : 1), show)
+        c.save()
+        c.translate(lerp(camX, focusX, show), lerp(idleY, box.panelY, show))
+        c.globalAlpha *= lerp(0.79, 1, show)
+        c.scale(scale, scale)
+        const nowAngle = angleMode ? value[0] : Math.atan2(value[1], value[0])
+        const theta = turn && turn.asAngle ? turn.from + p * turn.delta : nowAngle
+        if (wave) {
+          drawWave(theta, p, show, turn?.op)
+          c.restore()
+          return
+        }
+        const radius = 103
+        const measure =
+          polar && angleMode
+            ? 1
+            : Math.max(
+                1,
+                Math.hypot(...goal),
+                Math.hypot(...value),
+                level.angle ? 1 : Math.abs(level.start),
+                active ? Math.hypot(...turn.original) * (turn.asAngle ? 0 : 1) : 0,
+              )
+        const extent = scene === 'plane' ? Math.ceil(measure) : measure
+        const unit = radius / extent
+        const unitLabel = scalarText(extent)
+        const im = extent === 1 ? 'i' : unitLabel + 'i'
+        const labels =
+          polar && angleMode ? ['π/2', '0', 'π', '3π/2'] : [im, unitLabel, '−' + unitLabel, '−' + im]
+        planeGrid(radius, 158, labels, polar)
+        if (polar && angleMode) {
+          const f = clamp(Math.abs(theta), 0, TAU)
+          c.save()
+          if (theta < 0) c.scale(1, -1)
+          c.fillStyle = '#ff981f1a'
+          c.beginPath()
+          c.moveTo(0, 0)
+          c.arc(0, 0, radius, -f, 0)
+          c.closePath()
+          c.fill()
+          arc(0, 0, radius, amber, 3.5, -f, 0)
+          const v = point(radius, Math.abs(theta))
+          line([[0, 0], v], white, 2.2)
+          dot(...v, 6)
+          c.restore()
+          if (Math.abs(theta) > 0.16) {
+            const q = point(55, theta / 2)
+            math('θ', ...q, 21, amber)
+          }
+          for (const h of history) {
+            if (h.asAngle && isAngleOp(h.op)) oval(...point(radius, h.value[0]), 3.6, 3.6, white)
+          }
+        } else {
+          let end = [value[0] * unit, -value[1] * unit]
+          if (turn && turn.op === '×i') {
+            const r = Math.hypot(...turn.original) * unit
+            const phi = turn.from + (p * PI) / 2
+            end = point(r, phi)
+            c.fillStyle = '#ffffff1f'
+            c.beginPath()
+            c.moveTo(0, 0)
+            c.arc(0, 0, r, -phi, -turn.from)
+            c.closePath()
+            c.fill()
+            arc(0, 0, r, amber, 3, -phi, -turn.from)
+            faded(show, () => {
+              dashed([0, 0], point(r, turn.from))
+              math('π/2', ...point(Math.min(radius * 0.67, r * 0.62 + 4), turn.from + PI / 4), 23, white)
+            })
+          } else if (active && turn.op === 'e^{iθ}') {
+            // Reconstruct Euler's point from its two orthogonal projections.
+            const [x, y] = end
+            const xx = x * step(0.03, 0.57, p),
+              yy = y * step(0.45, 0.99, p)
+            line(
+              [
+                [0, 0],
+                [xx, 0],
+                [xx, yy],
+              ],
+              amber,
+              2.5,
+            )
+            end = [xx, yy]
+            arc(0, 0, radius, amber, 2.5, -turn.from, 0)
+            pulseAt(x, y, 30, step(0.56, 1, p))
+          } else if (active) {
+            const from = [turn.original[0] * unit, -turn.original[1] * unit]
+            end = mix(from, end, p)
+            if (turn.op === '√x' && equalPair(turn.original, [-1, 0])) {
+              const path = Array.from({ length: 41 }, (_, k) => [
+                -unit * Math.cos((k * PI) / 80),
+                -unit * Math.sin((k * PI) / 80),
+              ])
+              end = trace(path, p, amber, 2.5)
+            } else {
+              dashed([0, 0], from)
+              line([from, end], amber, 3.5, true)
+              oval(...from, 3.6, 3.6, white)
+            }
+          }
+          if (Math.abs(end[0]) > 2 && Math.abs(end[1]) > 2) {
+            dashed([end[0], 0], end, amber)
+            dashed([0, end[1]], end, white)
+          }
+          line([[0, 0], end], white, 2.2)
+          dot(...end, 6.7)
+          if (active) pulseAt(...end, 33, step(0.81, 1, p))
+        }
+        oval(0, 0, 3.6, 3.6, white)
+        c.restore()
+      }
+      function exponential() {
+        const radius = 66 + Math.log2(value[0]) * 9
+        const t = elapsed * 0.67
+        c.save()
+        c.translate(640, 223)
+        if (ready()) c.scale(1 - step(0, 0.48, gateTime), 1 - step(0, 0.48, gateTime))
+        for (let k = 0; k < 3; k++) {
+          const r = radius - 14 * k
+          arc(0, 0, r, '#444', 1)
+          for (let j = 0; j < 4; j++) {
+            const a = (k % 2 ? 1 : -1) * t + PI * 0.5 * j + k * 0.5
+            arc(0, 0, r, '#d8d8d8', 1.6, a, a + 0.38)
+            oval(r * Math.cos(a), r * Math.sin(a), 2, 2, white)
+          }
+        }
+        arc(0, 0, radius + 7, bossTimer > 3 ? white : red, 3, -PI * 0.5, (bossTimer * TAU) / 12 - PI * 0.5)
+        math('2', -7, 3, 68)
+        math(String(Math.log2(value[0])), 19, -25, 32)
+        if (!ready())
+          label(
+            clockRunning ? '×2 in ' + Math.ceil(bossTimer) + 's' : '8 = 2³',
+            0,
+            radius + 30,
+            18,
+            bossTimer > 3 ? white : red,
+          )
+        c.restore()
+      }
+      function gate() {
+        const floor = platforms.at(-1)[1],
+          n = hero.scale,
+          unit = n * 83
+        const x = 1140,
+          near = ready() ? 0 : step(255, 66, Math.abs(hero.x - 1140))
+        const y = floor - (111 + 125 * near) * n
+        const duration = ready() ? step(0.33, 0.88, gateTime) : 0
+        const target = goalText(),
+          size = Math.min(unit, 219 / width('=' + target, 1)) * (1 - 0.36 * near)
+        const eqX = x - width(target, size) * 0.5 - (index === 0 ? 65 : 0),
+          resultX = x + width('=', size) * 0.5 - (index === 0 ? 31 : 0)
+        const doorHeight = n * 161,
+          doorWidth = n * 77
+        const rise = step(0.28, 0.88, gateTime)
+        c.save()
+        if (duration > 0) {
+          const w = doorWidth * step(0.81, 1, duration)
+          const light = c.createLinearGradient(0, floor, 0, floor + 85)
+          light.addColorStop(0, '#ffffff80')
+          light.addColorStop(1, '#ffffff00')
+          fill(
+            [
+              [x - w / 2, floor],
+              [x + w / 2, floor],
+              [x - w - 80, floor + 85],
+              [x - w * 2 - 80, floor + 85],
+            ],
+            light,
+          )
+          c.fillStyle = white
+          c.fillRect(x - w * 0.5, floor - doorHeight, w, doorHeight)
+        }
+        for (let s of [-1, 1]) {
+          c.save()
+          c.translate(
+            lerp(eqX, x - s * doorWidth * 0.5, duration),
+            lerp(y + s * size * 0.095, floor - doorHeight / 2, duration),
+          )
+          c.rotate((duration * PI) / 2)
+          const len = lerp(size * 0.55, doorHeight, duration)
+          const thick = lerp(size * 0.063, 4, duration)
+          c.fillStyle = white
+          c.fillRect(-len / 2, -thick / 2, len, thick)
+          c.restore()
+        }
+        faded(1 - rise, () => math(target, lerp(resultX, x, rise), y - 72 * rise, size * (1 - 0.55 * rise)))
+        c.restore()
+      }
+      // At the opening the two strokes of each plus swing together like a hinge.
+      function firstTerm(r, m) {
+        const stagger = r === runes[0] ? 0 : 0.135
+        const t = reduced.matches ? 1 : Math.max(elapsed - stagger, r.lift)
+        const join = step(0.04, 0.38, t),
+          bounce = Math.sin(PI * step(0.38, 0.56, t))
+        const rest = 1 - join
+        const a = 0.275 * m.size * (1 + 0.11 * bounce)
+        const x = m.x - width('1', m.size) * 0.5 - m.spacing * 0.5
+        const y = m.y + 5 * bounce
+        faded(0.18 + 0.82 * join, () => {
+          for (const s of [-1, 1]) {
+            const phi = (s === 1 ? PI * 0.5 : 0) + s * (rest * 0.81 - 0.072 * bounce)
+            const dx = a * Math.cos(phi),
+              dy = a * Math.sin(phi)
+            const cx = x + s * rest * 74,
+              cy = y + s * rest * 63
+            line(
+              [
+                [cx - dx, cy - dy],
+                [cx + dx, cy + dy],
+              ],
+              white,
+              m.size * 0.063,
+            )
+          }
+          const oneX = m.x + width('+', m.size) * 0.5 + m.spacing * 0.5
+          math('1', oneX, m.y - rest * 87 + 8 * bounce, m.size * (1 + 0.068 * bounce), white, -0.34 * rest)
+        })
+        strokeBurst(x, y, 49, step(0.35, 0.55, t), 7)
+      }
+
+      function term(r) {
+        if (!r.op || r.used) return
+        const m = termPosition(r)
+        c.save()
+        if (!canUse(r.op) || ready()) c.globalAlpha *= 0.38
+        if (!index) firstTerm(r, m)
+        else {
+          const time = reduced.matches ? 1 : Math.max(r.lift, elapsed - 0.00012 * (r.x - 300))
+          const f = step(0.055, 0.32, time)
+          const bounce = Math.sin(PI * step(0.32, 0.51, time))
+          faded(0.18 + 0.82 * f, () =>
+            math(
+              r.op,
+              m.x,
+              m.y - (1 - f) * 66 + 6 * bounce,
+              m.size * (0.65 + 0.35 * f + 0.072 * bounce),
+              white,
+              0.2 * (1 - f),
+            ),
+          )
+        }
+        c.restore()
+        if (r.hot && !cast && !ready()) {
+          const y = m.y + m.size * 0.46
+          const half = Math.max(0.55, width(r.op, 1) * 0.51) * m.size * ease(r.lift)
+          const bend = reduced.matches ? 0 : Math.sin(PI * r.lift)
+          faded(r.lift, () => {
+            line(
+              [
+                [m.x - half, y],
+                [m.x, y + 7 * bend],
+                [m.x + half, y],
+              ],
+              canUse(r.op) ? amber : '#777',
+              2.5,
+            )
+            if (bend > 0.01) for (const s of [-1, 1]) dot(m.x + s * half, y, 3.2 * bend)
+          })
+        }
+      }
+      function strokeBurst(x, y, r, t, count = 13) {
+        if (reduced.matches || t <= 0 || t >= 1) return
+        faded((1 - t) ** 1.45, () => {
+          for (let k = 0; k < count; k++) {
+            const a = (TAU * (k + 0.28)) / count
+            const jitter = 0.65 + 0.32 * Math.sin(7 * k)
+            const inner = r * (0.61 + 0.79 * t) * jitter,
+              outer = inner + r * (1 - t) * jitter
+            line(
+              [
+                [x + inner * Math.cos(a), y + inner * Math.sin(a)],
+                [x + outer * Math.cos(a), y + outer * Math.sin(a)],
+              ],
+              k % 3 ? white : amber,
+              1.4 + 2.8 * (1 - t),
+            )
+          }
+        })
+      }
+      function combine() {
+        const { t, before, op, after, source, from } = cast
+        const box = composition()
+        const lhs = expression(before, op)
+        const eq = after.includes('…') || before.includes('…') ? '≈' : '='
+        const total = width(lhs + eq + after, 1)
+        const span = level.timed ? Math.min(box.half * 1.7, 790) : box.span
+        const size = Math.min(index === 0 ? 142 : 118, span / total)
+        const center = level.timed ? camX : box.eqX
+        const midY = box.eqY - hero.air * 24
+        const left = center - (size * total) / 2
+        const readX = left + width(lhs, size) * 0.5
+        const eqX = left + width(lhs, size) + width(eq, size) * 0.5
+        const outX = left + size * total - width(after, size) * 0.5
+        const opW = width(op, size)
+        const aW = width(before, size)
+        const pre = isPrefix(op)
+        const join = step(0.22, 0.34, t),
+          snap = step(0.757, 0.945, t)
+        const punch = Math.sin(PI * step(0.366, 0.52, t))
+        const land = step(0.765, 0.99, t)
+        const target = heldPosition(),
+          sign = cast.side
+        const answerX = lerp(outX, target.x, land) + Math.sin(land * PI) * sign * 33
+        const answerY = lerp(midY, target.y, land) - 41 * Math.sin(land * PI)
+        function flight(m, x, dir, token, operator) {
+          const alpha = clamp(1 - join)
+          if (!alpha) return
+          function along(time) {
+            const launch = step(0.055, 0.318, time),
+              arc = Math.sin(launch * PI)
+            const pull = windowed(time, 0, 0.073, 0.073, 0.158)
+            return [
+              lerp(m.x, x, launch) + dir * (arc * 25 + pull * 14),
+              lerp(m.y, midY, launch) - arc * (operator ? 60 : 36) + pull * 22,
+            ]
+          }
+          const [x1, y1] = along(t)
+          const phase = step(0.055, 0.318, t),
+            roll = Math.sin(PI * phase)
+          const sz = lerp(m.size, size, phase)
+          if (!reduced.matches && roll > 0.06) {
+            for (let k = 0; k < 3; k++) {
+              const pts = Array.from({ length: 10 }, (_, n) =>
+                add(along(t - (9 - n) * (0.004 + k * 0.0018)), (k - 1) * 7, dir * k * 8),
+              )
+              faded((0.36 - 0.08 * k) * roll, () => trace(pts, 1, k === 1 ? amber : white, k === 0 ? 3 : 1.4))
+            }
+          }
+          faded(alpha, () => {
+            if (operator && '+−×÷'.includes(token[0])) {
+              const split = token.slice(1)
+              const twist = token[0] === '−' || token[0] === '÷' ? PI : PI / 2
+              math(token[0], x1 - width(split, sz) * 0.5, y1 - roll * 14, sz, white, twist * phase)
+              math(split, x1 + width(token[0], sz) * 0.5, y1 + roll * 11, sz, white, -0.22 * roll)
+            } else math(token, x1, y1, sz, white, dir * roll * (operator ? 0.38 : 0.21))
+          })
+        }
+        const landingX = pre ? left + width(lhs, size) - aW / 2 : left + aW / 2
+        flight(from, landingX, -1, before, false)
+        flight(source, pre ? left + opW / 2 : left + width(lhs, size) - opW / 2, 1, op, true)
+        const impact = step(0.355, 0.586, t)
+        const spring = 1 + 0.042 * Math.sin(impact * PI)
+        faded((1 - snap) * join, () => {
+          math(lhs, lerp(readX, answerX, snap), lerp(midY, answerY, snap), size * (1 - snap) * spring)
+        })
+        faded(1 - snap, () => {
+          if (eq === '≈') math(eq, eqX, midY, ease((t - 0.28) / 0.09) * size)
+          else
+            for (const side of [-1, 1]) {
+              const w = ease((t - 0.26 - side * 0.017) / 0.09)
+              const y = midY + side * 0.095 * size
+              line(
+                [
+                  [eqX - 0.275 * size, y],
+                  [eqX + size * (-0.275 + 0.55 * w), y],
+                ],
+                white,
+                0.063 * size,
+              )
+            }
+        })
+        const answerSize = lerp(size * (ease((t - 0.362) / 0.098) + punch * 0.13), target.size, land)
+        if (land > 0 && land < 1 && !reduced.matches) {
+          for (let k = 1; k <= 3; k++) {
+            const trail = step(0.765, 0.99, t - 0.012 * k)
+            faded(0.13 * (1 - k / 4) * Math.sin(land * PI), () =>
+              math(
+                after,
+                lerp(outX, target.x, trail) + Math.sin(trail * PI) * sign * 33,
+                lerp(midY, target.y, trail) - 41 * Math.sin(trail * PI),
+                answerSize,
+                white,
+              ),
+            )
+          }
+        }
+        math(after, answerX, answerY, answerSize, white, -0.18 * Math.sin(land * PI))
+        strokeBurst(outX, midY, Math.max(43, size * 0.63), step(0.385, 0.55, t), 11)
+        pulseAt(target.x, target.y, 34, step(0.956, 1.108, t), white)
+        if (box.wide && !level.timed) {
+          let sub = ''
+          if (op === 'x²') sub = before + '×' + before
+          else if (op === 'log₂' && !after.includes('…')) sub = '2^{' + after + '}=' + before
+          else if (op === '√x' && after === 'i') sub = 'i²=−1'
+          else if (op === '×i' && before.endsWith('i')) sub = 'i²=−1'
+          else if (op === 'e^{iθ}') sub = 'cos θ+i sin θ'
+          else if (level.scene === 'diagonal' && op === '√x' && before === '2') sub = '√2≈1.414'
+          else if (level.finale && ready()) sub = 'e^{iπ}+1=0'
+          if (sub)
+            faded(windowed(t, 0.42, 0.5, 0.72, 0.83), () =>
+              math(sub, center, midY + size * 0.6 + 39, Math.min(31, box.span / width(sub, 1)), amber),
+            )
+        }
+      }
+      function tunnel() {
+        if (reduced.matches) return
+        const winT = ending
+        const t = step(0, 0.86, winT)
+        const b = platforms.at(-1)[1] - hero.scale * 80
+        const origin = lerp(1140, camX, level.finale ? step(0.28, 0.89, winT) : t * 0.21)
+        const y = lerp(b, camY, t)
+        const a = windowed(winT, 0.055, 0.29, level.finale ? 0.79 : 0.54, level.finale ? 1.24 : 0.9)
+        faded(a, () => {
+          c.save()
+          c.translate(origin, y)
+          for (let j = 0; j < 5; j++) {
+            const phase = (t * 1.48 + j * 0.2) % 1
+            const depth = 0.1 + phase ** 2 * 5.5
+            const w = 48 * depth,
+              h = 86 * depth
+            faded(0.72 * Math.sin(phase * PI), () => {
+              line(
+                [
+                  [-w, h],
+                  [-w, -h],
+                  [w, -h],
+                  [w, h],
+                ],
+                white,
+                1.25,
+              )
+              for (let k = 0; k < 16; k++) {
+                const angle = (TAU * k) / 16 + 0.56 * Math.sin(t * PI)
+                const p = point(depth * 120, angle),
+                  q = point(depth * 145, angle)
+                line([p, q], k % 4 === 0 ? amber : white, k % 4 ? 1 : 2.2)
+              }
+            })
+          }
+          c.restore()
+        })
+      }
+      function finale() {
+        const t = ending
+        const size = Math.min(W * 0.128, H * 0.16)
+        const r = Math.min(W * 0.285, H * 0.29)
+        const y = H * 0.5
+        c.save()
+        c.setTransform(dpr, 0, 0, dpr, 0, 0)
+        c.fillStyle = 'rgba(0,0,0,' + step(0.38, 0.83, t) + ')'
+        c.fillRect(0, 0, W, H)
+        c.translate(W * 0.5, y)
+        const symbols = ['1', '+', 'i', '2', 'π', '0', '−', '×', '√x', 'θ', '÷', 'e']
+        const spin = reduced.matches ? 0 : step(0.36, 2.02, t)
+        faded(windowed(t, 0.5, 0.94, 2.1, 2.76), () => {
+          for (let i = 0; i < 48; i++) {
+            const a = i * 2.399963 + spin * (i % 2 ? 1 : -1) * 1.8
+            const f = clamp((1 - spin) * (2 + (i % 9) * 0.34))
+            const rad = r * (1.3 + (i % 5) * 0.25) * f
+            faded((0.17 + (i % 4) * 0.077) * f, () =>
+              math(
+                symbols[i % symbols.length],
+                ...point(rad, a),
+                size * (0.1 + (i % 5) * 0.034),
+                white,
+                -a * 0.66,
+              ),
+            )
+          }
+          // Two halves of a circle frame the identity, leaving the text clear.
+          const ring = r * (1.22 - 0.26 * spin),
+            sweep = step(0.53, 1.18, t) * 0.67 * PI
+          for (const start of [PI * 0.165, PI * 1.165]) arc(0, 0, ring, amber, 1.8, start, start + sweep)
+        })
+        const f = step(0.85, 1.115, t)
+        const collapse = step(2.08, 2.58, t)
+        const full = 'e^{iπ}+1=0'
+        const target = width(full, size) / 2 - width('0', size) / 2
+        faded(f * (1 - collapse), () =>
+          math('e^{iπ}+1=', lerp(-width('0', size) * 0.5, 0, collapse), 0, size * (1 - collapse), white),
+        )
+        faded(f * (1 - step(2.71, 2.99, t)), () => {
+          math('0', target * (1 - collapse), 0, size * (1 + collapse * 0.85), amber)
+          pulseAt(0, 0, r * 1.2, step(2.46, 2.94, t), white)
+        })
+        c.restore()
+      }
+      function draw() {
+        const motion = shock * (reduced.matches ? 0 : 1)
+        const zoomNow = zoom + Math.min(ending, 0.95) * (reduced.matches ? 0 : 0.09)
+        offsetX = W / 2 - camX * S * zoomNow + motion * 4 * Math.sin(elapsed * 90)
+        offsetY = H / 2 - camY * S * zoomNow + motion * 4 * Math.cos(elapsed * 76)
+        backdrop()
+        c.setTransform(dpr * S * zoomNow, 0, 0, dpr * S * zoomNow, dpr * offsetX, dpr * offsetY)
+        const action = cast
+          ? windowed(cast.t, 0.03, 0.28, 0.73, 1.1) * (1 - 0.86 * Math.max(hero.air, hero.run))
+          : 0
+        const diagram = turn ? windowed(turn.t, 0, 0.26, 0.95, 1.37) : 0
+        const closing = step(0.13, 0.68, ending)
+        const exit = step(0.52, 0.94, ending)
+        if (isPlane()) faded((1 - closing) * (1 - 0.55 * hero.air), complexPlane)
+        else lessonDiagram(action * (1 - closing))
+        faded((1 - Math.max(action, diagram * (1 - hero.run))) * (1 - closing), () => {
+          if (level.timed) exponential()
+          runes.forEach(term)
+        })
+        faded((1 - 0.7 * action) * (1 - closing), stageLines)
+        if (!index) {
+          const h = clamp(1 - (level.floor[0] - hero.y) / 220)
+          oval(hero.x, level.floor[0] + 3, 98 * h, 8 * h, '#000')
+        }
+        faded((1 - exit) * (1 - Math.max(action, diagram) * (ready() ? step(0.94, 0.4, gateTime) : 1)), gate)
+        for (const q of particles) {
+          faded(q.t * 5, () =>
+            line(
+              [
+                [q.x, q.y],
+                [q.x - q.vx * 0.048, q.y - q.vy * 0.048],
+              ],
+              q.col,
+              2,
+              true,
+            ),
+          )
+        }
+        if (won) tunnel()
+        if (!won && ready() && gateTime < 1.5) {
+          const y = platforms.at(-1)[1] - hero.scale * 149
+          strokeBurst(1140, y, 70, step(0.75, 1.23, gateTime))
+        }
+        const p = hero
+        if (p.air > 0.5 && !reduced.matches) {
+          faded(0.37 * step(0, 520, Math.abs(p.vy)), () => {
+            for (let k = 0; k < 2; k++) {
+              const lead = 2 + k
+              line(
+                p.trail.slice(lead).map(([x, y]) => [x - p.face * (k * 14 + 14), y - 48 - 18 * k]),
+                amber,
+                2,
+                true,
+              )
+            }
+          })
+        }
+        faded(1 - step(0.21, 0.53, ending), () => {
+          if (cast) combine()
+          else if (!won) {
+            const m = heldPosition()
+            math(heldText(), m.x, m.y, m.size, white, Math.sin(opening * PI) * 0.145 * hero.face)
+          }
+          if (ending > 0) {
+            c.translate(1140, p.y - 61 * p.scale)
+            c.scale(1 - closing * 0.78, 1 - closing * 0.78)
+            c.translate(-1140, -p.y + 61 * p.scale)
+          }
+          stick()
+        })
+        if (won && level.finale) finale()
+        else if (won) {
+          c.fillStyle = 'rgba(0,0,0,' + exit + ')'
+          c.fillRect(-2048, -1024, 5376, 3072)
+        }
+      }
+      function dialog(tag, title, content, button, action) {
+        paused = true
+        keys = {}
+        jump = 0
+        $('veil').className = ''
+        $('headline').classList.remove('long')
+        $('veil').hidden = false
+        $('eyebrow').textContent = tag
+        $('headline').textContent = title
+        $('copy').innerHTML = content
+        $('next').textContent = button
+        $('next').onclick = action
+        $('next').focus({ preventScroll: true })
+        $('veil').querySelector('article').scrollTop = 0
+      }
+      function resume() {
+        paused = false
+        $('veil').hidden = true
+        keys = {}
+      }
+      function formulaHTML(text) {
+        return text.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>')
+      }
+      function finished() {
+        const path = history.map((h) => fmt(h.value, h.asAngle)).concat([heldText()])
+        const proof = level.finale
+          ? 'e<sup>iπ</sup> + 1 = 0'
+          : (level.timed ? path.map((v) => '2<sup>' + Math.log2(Number(v)) + '</sup>') : path).join(
+              ' <span class="pathArrow">→</span> ',
+            )
+        const last = index === lastRoom
+        const followUp = last
+          ? 0
+          : !complete && (index + 1 > unlocked || cleared.has(levels[index + 1].id))
+            ? unlocked
+            : index + 1
+        dialog(
+          last
+            ? 'AXIOM   ·   ' + pad(levels.length) + ' / ' + pad(levels.length)
+            : 'Room ' + pad(index + 1) + '   ·   ' + level.name,
+          '',
+          '<p>' + level.fact + '</p>',
+          last ? 'Play again' : 'Next room',
+          () => start(followUp),
+        )
+        $('headline').innerHTML = proof
+        $('headline').classList.toggle('long', path.join('').length > 10 || path.length > 4)
+        $('veil').classList.add('cleared')
+      }
+      function help() {
+        if (won) return
+        if (paused) return resume()
+        dialog(
+          'Room ' + pad(index + 1) + '   ·   How to play',
+          level.name,
+          '<p class="lesson">' +
+            level.lesson +
+            '</p>' +
+            '<p>Combine your number with symbols to match the <strong>equals sign</strong>. You can skip symbols and go back for them.</p>' +
+            (compact.matches
+              ? '<p>Hold ← or → to move. Tap ↑ to jump, <strong>Combine</strong> to use a symbol and ↶ to undo.</p>'
+              : '<p>Move with <strong>A / D</strong> or arrow keys. <strong>Space</strong> jumps, <strong>E</strong> combines, <strong>Z</strong> undoes and <strong>R</strong> restarts.</p>') +
+            '<p>Jump over red signs. Select the room name to revisit completed rooms.' +
+            (compact.matches ? '' : ' Press <strong>H</strong> to hide the controls.') +
+            '</p>' +
+            (reporting
+              ? '<p class="disclosure">Anonymous playtesting records room attempts, time, moves, undos and falls. Enable Global Privacy Control to opt out.</p>'
+              : '') +
+            '<button type="button" id="clue">Show one move</button>',
+          'Resume',
+          resume,
+        )
+        $('clue').onclick = () => {
+          const route = findRoute()
+          let tip = ready()
+            ? 'Walk through the door.'
+            : !route
+              ? 'Undo your last step and try a different order.'
+              : 'Try ' +
+                spokenOp(route[0].op) +
+                ' on the ' +
+                ['first', 'second', 'third', 'fourth'][runes.indexOf(route[0])] +
+                ' platform after the start.'
+          $('clue').outerHTML = '<p class="clue" role="status">' + tip + '</p>'
+        }
+      }
+      function chooseRoom() {
+        if (won) return
+        dialog(
+          'AXIOM   ·   ' + cleared.size + ' / ' + levels.length + ' complete',
+          'Choose a room',
+          '',
+          'Resume',
+          resume,
+        )
+        $('veil').classList.add('book')
+        for (const [chapter, title] of chapters.entries()) {
+          const section = document.createElement('section')
+          const heading = document.createElement('h3')
+          heading.textContent = title
+          section.append(heading)
+          for (let i = chapter * 4; i < Math.min(chapter * 4 + 4, levels.length); i++) {
+            const l = levels[i],
+              done = cleared.has(l.id)
+            const button = document.createElement('button')
+            button.disabled = i > unlocked && !done
+            if (i === index) button.setAttribute('aria-current', 'step')
+            button.classList.toggle('active', i === index)
+            button.innerHTML =
+              '<span>' +
+              pad(i + 1) +
+              '</span>' +
+              l.name +
+              '<span>' +
+              (done ? '✓' : i === index ? '●' : '') +
+              '</span>'
+            button.onclick = () => start(i)
+            section.append(button)
+          }
+          $('copy').append(section)
+        }
+        $('copy').querySelector('.active')?.scrollIntoView({ block: 'nearest' })
+      }
+      function toggleSound() {
+        muted = !muted
+        if (muted)
+          for (const src of voices) {
+            try {
+              src.stop()
+            } catch {}
+          }
+        try {
+          localStorage.axiomMute = muted ? 'yes' : 'no'
+        } catch {}
+        setSpeaker()
+        if (!muted) {
+          audioReady()
+          fx('button')
+        }
+      }
+      function setSpeaker() {
+        $('wave').setAttribute('d', muted ? 'M16 9l6 6m0-6-6 6' : 'M16 8q4 4 0 8M19 5q7 7 0 14')
+        $('sound').title = muted ? 'Enable sound (M)' : 'Mute sound (M)'
+        $('sound').setAttribute('aria-label', $('sound').title)
+      }
+      function toggleCinema() {
+        const clean = document.body.classList.toggle('clean')
+        $('cinema').title = clean ? 'Show controls (H)' : 'Hide controls (H)'
+        $('cinema').setAttribute('aria-label', $('cinema').title)
+        $('corners').setAttribute(
+          'd',
+          clean ? 'M9 4v5H4m16 0h-5V4M9 20v-5H4m16 0h-5v5' : 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',
+        )
+        $('cinema').blur()
+      }
+      function key(k) {
+        if (k === 'escape') {
+          if (won && paused) start(index)
+          else help()
+          return
+        }
+        if (paused || won) {
+          if (won && paused && (k === ' ' || k === 'e')) $('next').click()
+          return
+        }
+        if (['a', 'd', 'w', ' ', 'arrowup', 'arrowleft', 'arrowright', 'e'].includes(k)) {
+          beginAttempt()
+          clockRunning = true
+        }
+        keys[k] = true
+        if ([' ', 'arrowup', 'w'].includes(k)) jump = 0.15
+        if (k === 'e') apply()
+        if (k === 'z') undo()
+        if (k === 'r') start(index)
+        if (k === 'm') toggleSound()
+        if (k === 'h') toggleCinema()
+      }
+      addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return
+        if (e.repeat) {
+          if (e.key === ' ') e.preventDefault()
+          return
+        }
+        audioReady()
+        if (
+          (!paused && [' ', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) ||
+          (won && paused && e.key === ' ')
+        )
+          e.preventDefault()
+        key(e.key.toLowerCase())
+      })
+      addEventListener('keyup', (e) => (keys[e.key.toLowerCase()] = false))
+      addEventListener('blur', () => {
+        keys = {}
+        jump = 0
+      })
+      addEventListener(
+        'pointerdown',
+        (e) => {
+          audioReady()
+          const btn = e.target.closest('button')
+          if (btn && !btn.dataset.key && btn.id !== 'sound' && btn.id !== 'next' && btn.id !== 'reset')
+            fx('button')
+        },
+        true,
+      )
+      for (const b of document.querySelectorAll('[data-key]')) {
+        b.onpointerdown = (e) => {
+          e.preventDefault()
+          b.setPointerCapture(e.pointerId)
+          key(b.dataset.key)
+        }
+        b.onlostpointercapture = () => (keys[b.dataset.key] = false)
+      }
+      $('help').onclick = help
+      $('rooms').onclick = chooseRoom
+      $('reset').onclick = () => {
+        start(index)
+        $('reset').blur()
+      }
+      $('sound').onclick = () => {
+        toggleSound()
+        $('sound').blur()
+      }
+      $('cinema').onclick = toggleCinema
+      document.querySelector('.close').onclick = () => (won ? start(index) : resume())
+      addEventListener('resize', resize)
+      let last = 0
+      function loop(t) {
+        let dt = Math.min(0.05, (t - last) / 1000)
+        last = t
+        if (!paused) {
+          while (dt > 0 && !paused) {
+            const h = Math.min(1 / 120, dt)
+            tick(h)
+            dt -= h
+          }
+          updateHint()
+          document.body.classList.toggle('playing', rest < 0.48 && elapsed > 1.45)
+          document.body.classList.toggle('solving', !!cast || won)
+          draw()
+        }
+        requestAnimationFrame(loop)
+      }
+      try {
+        muted = localStorage.axiomMute === 'yes'
+      } catch {}
+      setSpeaker()
+      resize()
+      start(unlocked)
+      requestAnimationFrame(loop)
+    </script>
+  </body>
+</html>
